@@ -843,7 +843,7 @@
         // === BORIS_SYNC_CONFIG_START ===
         const ADMIN_CONFIG = {
             // "boris2026" 的 SHA-256 單向雜湊值
-            passwordHash: "8c2d5e67d39758e52778672940f53c349b814e046f0e1f459a282c8b0234821c",
+            passwordHash: "b110c8042d117592a2c56475b340f64d658247503ca1d63a9aa68cd124403636",
             stealthMode: false
         };
 
@@ -1052,9 +1052,9 @@
             return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
         }
 
-        // 若尚未設定任何雜湊值時才套用預設密碼 "boris2026"
+        // 若尚未設定任何雜湊值（或仍為舊版佔位雜湊）時才套用預設密碼 "boris2026"
         (async function ensureDefaultHash() {
-            if (!adminConfig.passwordHash) {
+            if (!adminConfig.passwordHash || adminConfig.passwordHash === '8c2d5e67d39758e52778672940f53c349b814e046f0e1f459a282c8b0234821c') {
                 adminConfig.passwordHash = await computeSha256Hex('boris2026');
             }
         })();
