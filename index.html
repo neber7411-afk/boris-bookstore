@@ -842,137 +842,90 @@
          * ===================================================================== */
         // === BORIS_SYNC_CONFIG_START ===
         const ADMIN_CONFIG = {
-            // "boris2026" 的 SHA-256 單向雜湊值
-            passwordHash: "b110c8042d117592a2c56475b340f64d658247503ca1d63a9aa68cd124403636",
-            stealthMode: false
-        };
-
-        /* =====================================================================
-         *  2. 預設館藏書籍資料結構說明（defaultBooksData）
-         *     每本書包含以下欄位：
-         *     - id: 唯一識別碼（字串）
-         *     - title: 書名
-         *     - author: 作者
-         *     - category: 分類標籤（用於頂部自動篩選）
-         *     - coverUrl: 書封圖片路徑（支援內嵌 SVG、./covers/檔名.jpg 或 Google Drive 直連）
-         *     - rating: 推薦評分（0 ~ 5，支援 0.5 半星）
-         *     - readDate: 閱讀完成日期（YYYY-MM-DD）
-         *     - quote: 一句話核心金句
-         *     - summary: 讀後報告統整與個人反思（支援 \n 換行）
-         *     - takeaways: 條列式核心啟發陣列（字串陣列）
-         *     - videoEmbedUrl: YouTube 嵌入網址（https://www.youtube.com/embed/影片ID，無影片請填 ""）
-         *     - attachments: 多檔案資源陣列，每項包含 { name: "顯示名稱", type: "pdf|ppt|image|link", url: "檔案路徑或網址" }
-         * ===================================================================== */
-
-        // 內建精緻編輯風 SVG 書封產生器（確保範例書封零破圖、高解析度）
-        function buildEditorialSvgCover({ bg, accent, titleLines, subtitle, author }) {
-            const titleSvg = titleLines.map((line, idx) =>
-                `<text x="36" y="${155 + idx * 42}" font-family="'Noto Serif TC', serif" font-size="30" font-weight="700" fill="#1C1B18" letter-spacing="2">${line}</text>`
-            ).join('');
-            const svg = `
-                <svg xmlns="http://www.w3.org/2000/svg" width="400" height="560" viewBox="0 0 400 560">
-                    <rect width="400" height="560" fill="${bg}"/>
-                    <rect x="20" y="20" width="360" height="520" fill="none" stroke="#1C1B18" stroke-opacity="0.14" stroke-width="1"/>
-                    <rect x="36" y="48" width="44" height="4" fill="${accent}"/>
-                    <text x="36" y="84" font-family="monospace" font-size="11" fill="#5C5850" letter-spacing="3">BORIS READING ARCHIVE</text>
-                    ${titleSvg}
-                    <text x="36" y="${165 + titleLines.length * 42}" font-family="'Noto Sans TC', sans-serif" font-size="14" fill="#5C5850" letter-spacing="1">${subtitle}</text>
-                    <circle cx="320" cy="430" r="36" fill="${accent}" fill-opacity="0.16"/>
-                    <line x1="36" y1="485" x2="364" y2="485" stroke="#1C1B18" stroke-opacity="0.15" stroke-width="1"/>
-                    <text x="36" y="514" font-family="'Noto Sans TC', sans-serif" font-size="13" font-weight="500" fill="#1C1B18">${author}</text>
-                </svg>
-            `.trim();
-            return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
-        }
+        "passwordHash": "b110c8042d117592a2c56475b340f64d658247503ca1d63a9aa68cd124403636",
+        "stealthMode": false
+};
 
         const defaultBooksData = [
-            {
-                id: "book-01",
-                title: "我可能錯了：森林智者的最後一堂人生課",
-                author: "比約恩．納提科．林德布勞",
-                category: "自我反思",
-                rating: 5.0,
-                readDate: "2026-11-18",
-                coverUrl: buildEditorialSvgCover({
-                    bg: "#EAE3D5",
-                    accent: "#466153",
-                    titleLines: ["我可能錯了", "森林智者的", "最後一堂人生課"],
-                    subtitle: "放下執念與掌控的溫柔練習",
-                    author: "比約恩．納提科．林德布勞"
-                }),
-                quote: "在每一次情緒風暴即將升起時，對自己輕聲說一句：『我可能錯了。』這句話能瞬間化解所有的對立與執著。",
-                summary: "作者從跨國企業最年輕財務長的位置轉身，走入泰國森林寺院修行十七年，晚年則面對漸凍症的身體限制。這本書沒有艱澀的宗教教條，而是用極為真誠且幽默的生命故事，提醒我們：大腦裡閃過的每一個念頭，並不全都是事實。\n\n在日常決策與人際溝通中，我們常急著證明自己是對的。這本書讓我學會保留一點謙卑的留白，練習接納生命中的不確定性，反而獲得前所未有的內在平靜。",
-                takeaways: [
-                    "不要相信你腦海裡冒出的每一個念頭，學會成為念頭的觀察者而非奴隸。",
-                    "當與他人產生摩擦或陷入焦慮時，默念「我可能錯了」能有效降低自我防衛。",
-                    "真正的安全感並非來自掌控外在環境，而是來自面對未知時的從容與信任。",
-                    "練習把注意力從「我還缺少什麼」轉移到「此刻我已經擁有什麼」。"
+        {
+                "id": "book-1797128928801",
+                "title": "cxxx",
+                "author": "",
+                "category": "未分類",
+                "rating": 4.5,
+                "readDate": "2026-12-13",
+                "coverUrl": "",
+                "quote": "",
+                "summary": "",
+                "takeaways": [],
+                "videoEmbedUrl": "",
+                "attachments": []
+        },
+        {
+                "id": "book-01",
+                "title": "我可能錯了：森林智者的最後一堂人生課",
+                "author": "比約恩．納提科．林德布勞",
+                "category": "自我反思",
+                "rating": 5,
+                "readDate": "2026-11-18",
+                "coverUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22560%22%20viewBox%3D%220%200%20400%20560%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Crect%20width%3D%22400%22%20height%3D%22560%22%20fill%3D%22%23EAE3D5%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Crect%20x%3D%2220%22%20y%3D%2220%22%20width%3D%22360%22%20height%3D%22520%22%20fill%3D%22none%22%20stroke%3D%22%231C1B18%22%20stroke-opacity%3D%220.14%22%20stroke-width%3D%221%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Crect%20x%3D%2236%22%20y%3D%2248%22%20width%3D%2244%22%20height%3D%224%22%20fill%3D%22%23466153%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ctext%20x%3D%2236%22%20y%3D%2284%22%20font-family%3D%22monospace%22%20font-size%3D%2211%22%20fill%3D%22%235C5850%22%20letter-spacing%3D%223%22%3EBORIS%20READING%20ARCHIVE%3C%2Ftext%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ctext%20x%3D%2236%22%20y%3D%22155%22%20font-family%3D%22'Noto%20Serif%20TC'%2C%20serif%22%20font-size%3D%2230%22%20font-weight%3D%22700%22%20fill%3D%22%231C1B18%22%20letter-spacing%3D%222%22%3E%E6%88%91%E5%8F%AF%E8%83%BD%E9%8C%AF%E4%BA%86%3C%2Ftext%3E%3Ctext%20x%3D%2236%22%20y%3D%22197%22%20font-family%3D%22'Noto%20Serif%20TC'%2C%20serif%22%20font-size%3D%2230%22%20font-weight%3D%22700%22%20fill%3D%22%231C1B18%22%20letter-spacing%3D%222%22%3E%E6%A3%AE%E6%9E%97%E6%99%BA%E8%80%85%E7%9A%84%3C%2Ftext%3E%3Ctext%20x%3D%2236%22%20y%3D%22239%22%20font-family%3D%22'Noto%20Serif%20TC'%2C%20serif%22%20font-size%3D%2230%22%20font-weight%3D%22700%22%20fill%3D%22%231C1B18%22%20letter-spacing%3D%222%22%3E%E6%9C%80%E5%BE%8C%E4%B8%80%E5%A0%82%E4%BA%BA%E7%94%9F%E8%AA%B2%3C%2Ftext%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ctext%20x%3D%2236%22%20y%3D%22291%22%20font-family%3D%22'Noto%20Sans%20TC'%2C%20sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%235C5850%22%20letter-spacing%3D%221%22%3E%E6%94%BE%E4%B8%8B%E5%9F%B7%E5%BF%B5%E8%88%87%E6%8E%8C%E6%8E%A7%E7%9A%84%E6%BA%AB%E6%9F%94%E7%B7%B4%E7%BF%92%3C%2Ftext%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%22320%22%20cy%3D%22430%22%20r%3D%2236%22%20fill%3D%22%23466153%22%20fill-opacity%3D%220.16%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cline%20x1%3D%2236%22%20y1%3D%22485%22%20x2%3D%22364%22%20y2%3D%22485%22%20stroke%3D%22%231C1B18%22%20stroke-opacity%3D%220.15%22%20stroke-width%3D%221%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ctext%20x%3D%2236%22%20y%3D%22514%22%20font-family%3D%22'Noto%20Sans%20TC'%2C%20sans-serif%22%20font-size%3D%2213%22%20font-weight%3D%22500%22%20fill%3D%22%231C1B18%22%3E%E6%AF%94%E7%B4%84%E6%81%A9%EF%BC%8E%E7%B4%8D%E6%8F%90%E7%A7%91%EF%BC%8E%E6%9E%97%E5%BE%B7%E5%B8%83%E5%8B%9E%3C%2Ftext%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fsvg%3E",
+                "quote": "在每一次情緒風暴即將升起時，對自己輕聲說一句：『我可能錯了。』這句話能瞬間化解所有的對立與執著。",
+                "summary": "作者從跨國企業最年輕財務長的位置轉身，走入泰國森林寺院修行十七年，晚年則面對漸凍症的身體限制。這本書沒有艱澀的宗教教條，而是用極為真誠且幽默的生命故事，提醒我們：大腦裡閃過的每一個念頭，並不全都是事實。\n\n在日常決策與人際溝通中，我們常急著證明自己是對的。這本書讓我學會保留一點謙卑的留白，練習接納生命中的不確定性，反而獲得前所未有的內在平靜。",
+                "takeaways": [
+                        "不要相信你腦海裡冒出的每一個念頭，學會成為念頭的觀察者而非奴隸。",
+                        "當與他人產生摩擦或陷入焦慮時，默念「我可能錯了」能有效降低自我防衛。",
+                        "真正的安全感並非來自掌控外在環境，而是來自面對未知時的從容與信任。",
+                        "練習把注意力從「我還缺少什麼」轉移到「此刻我已經擁有什麼」。"
                 ],
-                // 範例 YouTube 嵌入連結（可於後台替換為你自己的說書影片連結）
-                videoEmbedUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
-                attachments: [
-                    { name: "我可能錯了・深度讀後報告 (PDF)", type: "pdf", url: "./files/i-may-be-wrong-report.pdf" },
-                    { name: "說書導讀簡報投影片 (PPT)", type: "ppt", url: "./files/i-may-be-wrong-slides.pdf" },
-                    { name: "情緒轉念心智圖總覽", type: "image", url: "./files/i-may-be-wrong-mindmap.png" }
+                "videoEmbedUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ",
+                "attachments": [
+                        {
+                                "name": "我可能錯了・深度讀後報告 (PDF)",
+                                "type": "pdf",
+                                "url": "./files/i-may-be-wrong-report.pdf"
+                        },
+                        {
+                                "name": "說書導讀簡報投影片 (PPT)",
+                                "type": "ppt",
+                                "url": "./files/i-may-be-wrong-slides.pdf"
+                        },
+                        {
+                                "name": "情緒轉念心智圖總覽",
+                                "type": "image",
+                                "url": "./files/i-may-be-wrong-mindmap.png"
+                        }
                 ]
-            },
-            {
-                id: "book-02",
-                title: "高績效教練：透過提問激發團隊潛能的對話藝術",
-                author: "約翰．惠特默 (John Whitmore)",
-                category: "領導與系統",
-                rating: 4.5,
-                readDate: "2026-10-24",
-                coverUrl: buildEditorialSvgCover({
-                    bg: "#E3E7E2",
-                    accent: "#8C5338",
-                    titleLines: ["高績效教練", "激發團隊潛能的", "結構化提問系統"],
-                    subtitle: "GROW 對話模型與自主當責文化",
-                    author: "John Whitmore 約翰．惠特默"
-                }),
-                quote: "教練式的領導，核心不在於給予標準答案，而在於釋放一個人的內在潛能，使他的表現達到極致。",
-                summary: "傳統管理習慣用「指令與控制」解決眼前的效率問題，卻在無形中剝奪了團隊思考與成長的空間。本書系統化拆解了經典的 GROW 模型（目標 Goal、現況 Reality、選擇 Options、意願 Will），說明如何透過高品質的開放式提問，引導對話者自己看見盲點並承擔行動責任。\n\n閱讀後我將這套提問框架應用在專案復盤與 1-on-1 對談中，發現減少「我建議你這樣做」，改問「你覺得目前最大的阻礙是什麼？」，能讓討論品質大幅躍升。",
-                takeaways: [
-                    "覺察力（Awareness）與責任感（Responsibility）是所有高績效表現的兩大基石。",
-                    "運用 GROW 四階段結構提問：先確認渴望達成的目標，再客觀盤點現況，避免過早跳入解決方案。",
-                    "高品質提問多以「什麼（What）」、「何時（When）」、「多少（How much）」開頭，減少帶有批判意味的「為什麼」。",
-                    "真正的傾聽不只是等待對方說完，而是專注捕捉對方語氣背後的價值觀與顧慮。"
+        },
+        {
+                "id": "book-03",
+                "title": "一個人的療癒：與內在情緒和平共處的練習",
+                "author": "蘇絢慧",
+                "category": "心理成長",
+                "rating": 4.5,
+                "readDate": "2026-09-12",
+                "coverUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22560%22%20viewBox%3D%220%200%20400%20560%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Crect%20width%3D%22400%22%20height%3D%22560%22%20fill%3D%22%23ECE4DC%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Crect%20x%3D%2220%22%20y%3D%2220%22%20width%3D%22360%22%20height%3D%22520%22%20fill%3D%22none%22%20stroke%3D%22%231C1B18%22%20stroke-opacity%3D%220.14%22%20stroke-width%3D%221%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Crect%20x%3D%2236%22%20y%3D%2248%22%20width%3D%2244%22%20height%3D%224%22%20fill%3D%22%238C5338%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ctext%20x%3D%2236%22%20y%3D%2284%22%20font-family%3D%22monospace%22%20font-size%3D%2211%22%20fill%3D%22%235C5850%22%20letter-spacing%3D%223%22%3EBORIS%20READING%20ARCHIVE%3C%2Ftext%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ctext%20x%3D%2236%22%20y%3D%22155%22%20font-family%3D%22'Noto%20Serif%20TC'%2C%20serif%22%20font-size%3D%2230%22%20font-weight%3D%22700%22%20fill%3D%22%231C1B18%22%20letter-spacing%3D%222%22%3E%E4%B8%80%E5%80%8B%E4%BA%BA%E7%9A%84%E7%99%82%E7%99%92%3C%2Ftext%3E%3Ctext%20x%3D%2236%22%20y%3D%22197%22%20font-family%3D%22'Noto%20Serif%20TC'%2C%20serif%22%20font-size%3D%2230%22%20font-weight%3D%22700%22%20fill%3D%22%231C1B18%22%20letter-spacing%3D%222%22%3E%E8%88%87%E5%85%A7%E5%9C%A8%E6%83%85%E7%B7%92%3C%2Ftext%3E%3Ctext%20x%3D%2236%22%20y%3D%22239%22%20font-family%3D%22'Noto%20Serif%20TC'%2C%20serif%22%20font-size%3D%2230%22%20font-weight%3D%22700%22%20fill%3D%22%231C1B18%22%20letter-spacing%3D%222%22%3E%E5%92%8C%E5%B9%B3%E5%85%B1%E8%99%95%E7%9A%84%E7%B7%B4%E7%BF%92%3C%2Ftext%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ctext%20x%3D%2236%22%20y%3D%22291%22%20font-family%3D%22'Noto%20Sans%20TC'%2C%20sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%235C5850%22%20letter-spacing%3D%221%22%3E%E8%87%AA%E6%88%91%E9%99%AA%E4%BC%B4%E8%88%87%E5%BF%83%E7%90%86%E7%95%8C%E7%B7%9A%E7%9A%84%E4%BF%AE%E5%BE%A9%E6%8C%87%E5%8D%97%3C%2Ftext%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%22320%22%20cy%3D%22430%22%20r%3D%2236%22%20fill%3D%22%238C5338%22%20fill-opacity%3D%220.16%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cline%20x1%3D%2236%22%20y1%3D%22485%22%20x2%3D%22364%22%20y2%3D%22485%22%20stroke%3D%22%231C1B18%22%20stroke-opacity%3D%220.15%22%20stroke-width%3D%221%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ctext%20x%3D%2236%22%20y%3D%22514%22%20font-family%3D%22'Noto%20Sans%20TC'%2C%20sans-serif%22%20font-size%3D%2213%22%20font-weight%3D%22500%22%20fill%3D%22%231C1B18%22%3E%E8%98%87%E7%B5%A2%E6%85%A7%3C%2Ftext%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fsvg%3E",
+                "quote": "療癒不是把傷口抹去當作沒發生，而是有能力在獨處時溫柔地接住自己，不再向外界索討無條件的拯救。",
+                "summary": "現代人習慣用忙碌、資訊過載或過度討好他人來逃避內在的孤單與失落感。這本書細膩地描繪了情緒受傷後的心理防衛機制，並引導讀者建立「自我陪伴」的能力——學會辨識情緒背後的真實需求，為自己畫出健康的心理界線。\n\n書中關於「情緒不是敵人，而是信使」的觀點非常觸動我，讓我開始在每週日晚上保留一小時的無螢幕書寫時間，整理當週的情緒波動與能量消耗來源。",
+                "takeaways": [
+                        "所有被壓抑的情緒都不會憑空消失，只會以身體疲憊或人際過度反應的形式重新出現。",
+                        "建立健康的心理界線：分清楚「我的感受與責任」和「他人的情緒課題」。",
+                        "練習成為自己最可靠的內在父母，在低潮時先給予理解與接納，而非自我批判。"
                 ],
-                videoEmbedUrl: "https://www.youtube.com/embed/gTaJhjQHcf8",
-                attachments: [
-                    { name: "GROW 教練提問實戰手冊 (PDF)", type: "pdf", url: "./files/grow-coaching-guide.pdf" },
-                    { name: "團隊對話工作坊簡報 (PPT)", type: "ppt", url: "https://drive.google.com/file/d/YOUR_GROW_PPT_ID/view" }
+                "videoEmbedUrl": "",
+                "attachments": [
+                        {
+                                "name": "自我陪伴與情緒書寫練習單 (PDF)",
+                                "type": "pdf",
+                                "url": "./files/self-healing-workbook.pdf"
+                        },
+                        {
+                                "name": "讀書會重點整理簡報 (PPT)",
+                                "type": "ppt",
+                                "url": "./files/self-healing-summary.pdf"
+                        }
                 ]
-            },
-            {
-                id: "book-03",
-                title: "一個人的療癒：與內在情緒和平共處的練習",
-                author: "蘇絢慧",
-                category: "心理成長",
-                rating: 4.5,
-                readDate: "2026-09-12",
-                coverUrl: buildEditorialSvgCover({
-                    bg: "#ECE4DC",
-                    accent: "#8C5338",
-                    titleLines: ["一個人的療癒", "與內在情緒", "和平共處的練習"],
-                    subtitle: "自我陪伴與心理界線的修復指南",
-                    author: "蘇絢慧"
-                }),
-                quote: "療癒不是把傷口抹去當作沒發生，而是有能力在獨處時溫柔地接住自己，不再向外界索討無條件的拯救。",
-                summary: "現代人習慣用忙碌、資訊過載或過度討好他人來逃避內在的孤單與失落感。這本書細膩地描繪了情緒受傷後的心理防衛機制，並引導讀者建立「自我陪伴」的能力——學會辨識情緒背後的真實需求，為自己畫出健康的心理界線。\n\n書中關於「情緒不是敵人，而是信使」的觀點非常觸動我，讓我開始在每週日晚上保留一小時的無螢幕書寫時間，整理當週的情緒波動與能量消耗來源。",
-                takeaways: [
-                    "所有被壓抑的情緒都不會憑空消失，只會以身體疲憊或人際過度反應的形式重新出現。",
-                    "建立健康的心理界線：分清楚「我的感受與責任」和「他人的情緒課題」。",
-                    "練習成為自己最可靠的內在父母，在低潮時先給予理解與接納，而非自我批判。"
-                ],
-                // 此書刻意留空影片網址，展示詳情彈窗自動隱藏影片區塊的效果
-                videoEmbedUrl: "",
-                attachments: [
-                    { name: "自我陪伴與情緒書寫練習單 (PDF)", type: "pdf", url: "./files/self-healing-workbook.pdf" },
-                    { name: "讀書會重點整理簡報 (PPT)", type: "ppt", url: "./files/self-healing-summary.pdf" }
-                ]
-            }
-        ];
+        }
+];
         // === BORIS_SYNC_CONFIG_END ===
 
         /* =====================================================================
