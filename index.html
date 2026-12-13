@@ -375,6 +375,9 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button id="downloadFullHtmlBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-espresso text-parchment hover:bg-terracotta transition-colors shadow-2xs">
+                    下載最新 index.html
+                </button>
                 <button id="exportJsonBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-parchment border hairline-border text-espresso hover:border-terracotta hover:text-terracotta transition-colors">
                     匯出 JSON 備份
                 </button>
@@ -388,6 +391,46 @@
                 <button id="resetDemoBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-ivory border border-red-200 text-red-700 hover:bg-red-50 transition-colors">
                     重置為預設範例
                 </button>
+            </div>
+        </section>
+
+        <!-- 1.5 GitHub Pages 一鍵雲端發佈面板 -->
+        <section class="bg-ivory rounded-2xl border hairline-border p-5 shadow-2xs space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2 h-5 rounded-full bg-sage"></span>
+                    <div>
+                        <h3 class="font-serif text-base font-bold text-espresso">GitHub Pages 一鍵線上更新</h3>
+                        <p class="text-[11px] text-stone mt-0.5">設定一次 GitHub Token 後，以後在後台修改完書籍，按「發佈更新到 GitHub」即可直接更新公開網站（Token 僅儲存在您本機瀏覽器，不會外洩）。</p>
+                    </div>
+                </div>
+                <button id="publishGithubBtn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-medium bg-sage text-ivory hover:bg-sage/90 transition-colors shadow-2xs shrink-0">
+                    <span>🚀 發佈更新到 GitHub</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 pt-3 border-t hairline-border">
+                <div class="lg:col-span-4">
+                    <label for="ghRepoInput" class="block text-[11px] font-medium text-sepia mb-1">GitHub 儲存庫（帳號/專案名）</label>
+                    <input id="ghRepoInput" type="text" placeholder="neber7411-afk/boris-bookstore" class="w-full px-3 py-2 text-xs font-mono bg-parchment border hairline-border rounded-xl focus:outline-none focus:border-terracotta">
+                </div>
+                <div class="lg:col-span-2">
+                    <label for="ghBranchInput" class="block text-[11px] font-medium text-sepia mb-1">分支（Branch）</label>
+                    <input id="ghBranchInput" type="text" placeholder="main" class="w-full px-3 py-2 text-xs font-mono bg-parchment border hairline-border rounded-xl focus:outline-none focus:border-terracotta">
+                </div>
+                <div class="lg:col-span-2">
+                    <label for="ghPathInput" class="block text-[11px] font-medium text-sepia mb-1">檔案路徑</label>
+                    <input id="ghPathInput" type="text" placeholder="index.html" class="w-full px-3 py-2 text-xs font-mono bg-parchment border hairline-border rounded-xl focus:outline-none focus:border-terracotta">
+                </div>
+                <div class="lg:col-span-4">
+                    <label for="ghTokenInput" class="block text-[11px] font-medium text-sepia mb-1">GitHub Personal Access Token（需 Contents 讀寫權限）</label>
+                    <input id="ghTokenInput" type="password" placeholder="github_pat_... 或 ghp_..." class="w-full px-3 py-2 text-xs font-mono bg-parchment border hairline-border rounded-xl focus:outline-none focus:border-terracotta">
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-stone">
+                <span id="ghPublishStatus">尚未設定 Token 時，也可點擊上方「下載最新 index.html」再手動上傳覆蓋。</span>
+                <a href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noopener noreferrer" class="text-terracotta hover:underline shrink-0">前往 GitHub 建立 Fine-grained Token →</a>
             </div>
         </section>
 
@@ -797,6 +840,7 @@
          *  1. 管理員安全設定（預設密碼：boris2026）
          *     - 部署至公開平台前，可在後台修改密碼並點擊「複製靜態部署程式碼」同步更新此區塊
          * ===================================================================== */
+        // === BORIS_SYNC_CONFIG_START ===
         const ADMIN_CONFIG = {
             // "boris2026" 的 SHA-256 單向雜湊值
             passwordHash: "8c2d5e67d39758e52778672940f53c349b814e046f0e1f459a282c8b0234821c",
@@ -929,6 +973,7 @@
                 ]
             }
         ];
+        // === BORIS_SYNC_CONFIG_END ===
 
         /* =====================================================================
          *  3. 本地儲存 Key 與應用程式狀態初始化
@@ -1007,11 +1052,10 @@
             return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
         }
 
-        // 預先校正預設密碼 "boris2026" 雜湊以確保任何環境一致
+        // 若尚未設定任何雜湊值時才套用預設密碼 "boris2026"
         (async function ensureDefaultHash() {
-            const actualDefaultHash = await computeSha256Hex('boris2026');
-            if (!localStorage.getItem(ADMIN_CFG_STORAGE_KEY)) {
-                adminConfig.passwordHash = actualDefaultHash;
+            if (!adminConfig.passwordHash) {
+                adminConfig.passwordHash = await computeSha256Hex('boris2026');
             }
         })();
 
@@ -2022,6 +2066,201 @@
                 showToast('複製失敗，請改用「匯出 JSON 備份」', 'error');
             }
             document.body.removeChild(textarea);
+        });
+
+        /* =====================================================================
+         *  8. 自我打包下載與 GitHub API 一鍵線上更新
+         * ===================================================================== */
+        const GH_SYNC_STORAGE_KEY = 'boris_reading_study_gh_sync_v1';
+        const ghRepoInput = document.getElementById('ghRepoInput');
+        const ghBranchInput = document.getElementById('ghBranchInput');
+        const ghPathInput = document.getElementById('ghPathInput');
+        const ghTokenInput = document.getElementById('ghTokenInput');
+        const ghPublishStatus = document.getElementById('ghPublishStatus');
+        const publishGithubBtn = document.getElementById('publishGithubBtn');
+
+        function loadGhSyncSettings() {
+            const defaults = {
+                repo: 'neber7411-afk/boris-bookstore',
+                branch: 'main',
+                path: 'index.html',
+                token: ''
+            };
+            try {
+                const raw = localStorage.getItem(GH_SYNC_STORAGE_KEY);
+                if (raw) return { ...defaults, ...JSON.parse(raw) };
+            } catch (e) { /* ignore */ }
+            return defaults;
+        }
+
+        function saveGhSyncSettings() {
+            try {
+                localStorage.setItem(GH_SYNC_STORAGE_KEY, JSON.stringify({
+                    repo: ghRepoInput.value.trim() || 'neber7411-afk/boris-bookstore',
+                    branch: ghBranchInput.value.trim() || 'main',
+                    path: ghPathInput.value.trim() || 'index.html',
+                    token: ghTokenInput.value.trim()
+                }));
+            } catch (e) { /* ignore */ }
+        }
+
+        (function initGhSyncInputs() {
+            const cfg = loadGhSyncSettings();
+            ghRepoInput.value = cfg.repo;
+            ghBranchInput.value = cfg.branch;
+            ghPathInput.value = cfg.path;
+            ghTokenInput.value = cfg.token;
+            [ghRepoInput, ghBranchInput, ghPathInput, ghTokenInput].forEach(el => {
+                el.addEventListener('change', saveGhSyncSettings);
+            });
+        })();
+
+        function buildSyncConfigSnippet() {
+            const safeAdminJson = JSON.stringify(adminConfig, null, 8).replace(/<\/script/gi, '<\\/script');
+            const safeBooksJson = JSON.stringify(booksData, null, 8).replace(/<\/script/gi, '<\\/script');
+            return [
+                '// === BORIS_SYNC_CONFIG_START ===',
+                `        const ADMIN_CONFIG = ${safeAdminJson};`,
+                '',
+                `        const defaultBooksData = ${safeBooksJson};`,
+                '        // === BORIS_SYNC_CONFIG_END ==='
+            ].join('\n');
+        }
+
+        function replaceSyncConfigInHtml(sourceHtml) {
+            const pattern = /\/\/ === BORIS_SYNC_CONFIG_START ===[\s\S]*?\/\/ === BORIS_SYNC_CONFIG_END ===/;
+            if (!pattern.test(sourceHtml)) {
+                throw new Error('找不到 BORIS_SYNC_CONFIG 標記，無法自動替換資料區塊');
+            }
+            return sourceHtml.replace(pattern, () => buildSyncConfigSnippet());
+        }
+
+        function utf8ToBase64(str) {
+            const bytes = new TextEncoder().encode(str);
+            let binary = '';
+            const chunkSize = 0x8000;
+            for (let i = 0; i < bytes.length; i += chunkSize) {
+                binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+            }
+            return btoa(binary);
+        }
+
+        function base64ToUtf8(b64) {
+            const clean = b64.replace(/\s/g, '');
+            const binary = atob(clean);
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) {
+                bytes[i] = binary.charCodeAt(i);
+            }
+            return new TextDecoder('utf-8').decode(bytes);
+        }
+
+        // 下載最新完整 index.html
+        document.getElementById('downloadFullHtmlBtn').addEventListener('click', async () => {
+            try {
+                let baseHtml = '';
+                if (window.location.protocol.startsWith('http')) {
+                    const res = await fetch(window.location.href.split('?')[0].split('#')[0], { cache: 'no-store' });
+                    if (res.ok) baseHtml = await res.text();
+                }
+                if (!baseHtml || !baseHtml.includes('BORIS_SYNC_CONFIG_START')) {
+                    // 本機 file:// 備援：複製乾淨 DOM 結構
+                    const clone = document.documentElement.cloneNode(true);
+                    ['booksGrid', 'booksList', 'adminBookList', 'categoryFilters', 'categoryChips', 'takeawaysContainer', 'attachmentsContainer', 'toastContainer'].forEach(id => {
+                        const node = clone.querySelector('#' + id);
+                        if (node) node.innerHTML = '';
+                    });
+                    const fv = clone.querySelector('#frontendView');
+                    const av = clone.querySelector('#adminView');
+                    if (fv) fv.classList.remove('hidden');
+                    if (av) av.classList.add('hidden');
+                    baseHtml = '<!DOCTYPE html>\n' + clone.outerHTML;
+                }
+                const updatedHtml = replaceSyncConfigInHtml(baseHtml);
+                const blob = new Blob([updatedHtml], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'index.html';
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('已打包下載最新完整 index.html！');
+            } catch (err) {
+                showToast(`下載失敗：${err.message}`, 'error');
+            }
+        });
+
+        // 一鍵發佈更新到 GitHub Pages
+        publishGithubBtn.addEventListener('click', async () => {
+            saveGhSyncSettings();
+            const repo = ghRepoInput.value.trim();
+            const branch = ghBranchInput.value.trim() || 'main';
+            const filePath = ghPathInput.value.trim().replace(/^\/+/, '') || 'index.html';
+            const token = ghTokenInput.value.trim();
+
+            if (!repo || !repo.includes('/')) {
+                showToast('請輸入正確的 GitHub 儲存庫（格式：帳號/專案名）', 'error');
+                return;
+            }
+            if (!token) {
+                showToast('請先輸入 GitHub Personal Access Token', 'error');
+                ghTokenInput.focus();
+                return;
+            }
+
+            publishGithubBtn.disabled = true;
+            publishGithubBtn.classList.add('opacity-60', 'cursor-not-allowed');
+            ghPublishStatus.textContent = '正在連線 GitHub 取得目前檔案版本...';
+            ghPublishStatus.className = 'text-[11px] text-sepia font-medium';
+
+            try {
+                const apiUrl = `https://api.github.com/repos/${repo}/contents/${filePath}?ref=${encodeURIComponent(branch)}`;
+                const headers = {
+                    'Authorization': `Bearer ${token}`,
+                    'Accept': 'application/vnd.github+json',
+                    'X-GitHub-Api-Version': '2022-11-28'
+                };
+
+                const getRes = await fetch(apiUrl, { headers, cache: 'no-store' });
+                if (!getRes.ok) {
+                    const errBody = await getRes.json().catch(() => ({}));
+                    throw new Error(errBody.message || `讀取 GitHub 檔案失敗 (HTTP ${getRes.status})`);
+                }
+                const fileMeta = await getRes.json();
+                const remoteHtml = base64ToUtf8(fileMeta.content || '');
+                const updatedHtml = replaceSyncConfigInHtml(remoteHtml);
+
+                ghPublishStatus.textContent = '正在將最新書單與設定提交至 GitHub...';
+                const putUrl = `https://api.github.com/repos/${repo}/contents/${filePath}`;
+                const putRes = await fetch(putUrl, {
+                    method: 'PUT',
+                    headers: { ...headers, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: `Update bookstore data (${new Date().toISOString().slice(0, 16).replace('T', ' ')})`,
+                        content: utf8ToBase64(updatedHtml),
+                        sha: fileMeta.sha,
+                        branch
+                    })
+                });
+
+                if (!putRes.ok) {
+                    const errBody = await putRes.json().catch(() => ({}));
+                    throw new Error(errBody.message || `提交更新失敗 (HTTP ${putRes.status})`);
+                }
+
+                const [owner, repoName] = repo.split('/');
+                const pagesUrl = `https://${owner}.github.io/${repoName}/`;
+                ghPublishStatus.innerHTML = `✓ 已成功提交更新！GitHub Pages 約 30～60 秒後自動完成部署：<a href="${escapeHTML(pagesUrl)}" target="_blank" rel="noopener noreferrer" class="text-terracotta underline">${escapeHTML(pagesUrl)}</a>`;
+                ghPublishStatus.className = 'text-[11px] text-sage font-medium';
+                showToast('已發佈更新到 GitHub！約 1 分鐘後線上生效');
+            } catch (err) {
+                ghPublishStatus.textContent = `⚠ 發佈失敗：${err.message}`;
+                ghPublishStatus.className = 'text-[11px] text-red-700 font-medium';
+                showToast(`發佈失敗：${err.message}`, 'error');
+            } finally {
+                publishGithubBtn.disabled = false;
+                publishGithubBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+            }
         });
 
         // 重置為預設範例
