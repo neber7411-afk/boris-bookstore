@@ -73,17 +73,33 @@
         }
 
         .editorial-card:hover {
-            transform: translateY(-4px);
+            transform: translateY(-3px);
             border-color: rgba(140, 83, 56, 0.28);
-            box-shadow: 0 4px 10px rgba(28, 27, 24, 0.05), 0 22px 44px -14px rgba(28, 27, 24, 0.14);
+            box-shadow: 0 4px 10px rgba(28, 27, 24, 0.05), 0 22px 44px -14px rgba(28, 27, 24, 0.13);
         }
 
-        /* 實體書封陳列陰影與書脊細線質感 */
+        /* 統一書封陳列舞台與柔和書脊立體陰影 */
+        .book-stage {
+            background: linear-gradient(180deg, #F1EDE4 0%, #EAE4D9 100%);
+            position: relative;
+        }
+        .book-stage::after {
+            content: '';
+            position: absolute;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 112px;
+            height: 8px;
+            background: radial-gradient(ellipse at center, rgba(28, 27, 24, 0.16) 0%, transparent 72%);
+            pointer-events: none;
+        }
+
         .physical-book-shadow {
             box-shadow:
-                -2px 0 0 rgba(255, 255, 255, 0.35) inset,
-                0 10px 24px -6px rgba(28, 27, 24, 0.28),
-                0 2px 6px -1px rgba(28, 27, 24, 0.14);
+                inset 3px 0 6px rgba(255, 255, 255, 0.32),
+                -4px 8px 18px -4px rgba(28, 27, 24, 0.22),
+                0 2px 6px -1px rgba(28, 27, 24, 0.12);
         }
 
         .tabular-nums {
@@ -104,30 +120,27 @@
             overflow: hidden;
         }
 
+        /* 留言區展開動畫 */
+        @keyframes drawerReveal {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-drawer {
+            animation: drawerReveal 0.2s ease-out forwards;
+        }
+
         /* 彈窗與通知動畫 */
         @keyframes modalReveal {
-            from {
-                opacity: 0;
-                transform: translateY(14px) scale(0.985);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
+            from { opacity: 0; transform: translateY(14px) scale(0.985); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
         }
         .animate-modal {
             animation: modalReveal 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
         @keyframes toastSlide {
-            from {
-                opacity: 0;
-                transform: translateY(14px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
         }
         .animate-toast {
             animation: toastSlide 0.24s ease-out forwards;
@@ -158,7 +171,6 @@
             <!-- 左側：建築感書本單色徽章 + 標題與副標題 -->
             <a href="#" id="brandHomeLink" class="flex items-center gap-3.5 min-w-0 group focus:outline-none">
                 <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-ivory border hairline-border shadow-xs flex items-center justify-center text-terracotta group-hover:border-terracotta/40 transition-colors shrink-0">
-                    <!-- 建築幾何書本 Monogram SVG -->
                     <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6">
                         <rect x="4" y="4" width="20" height="20" rx="2.5" stroke-opacity="0.25"/>
                         <path d="M9 7.5V20.5M14 7.5V20.5M19 7.5V20.5" stroke-linecap="round"/>
@@ -174,9 +186,8 @@
                 </div>
             </a>
 
-            <!-- 右側：後台控制按鈕群 -->
+            <!-- 右側：後台控制按鈕群（預設隱藏，透過暗門解鎖後顯示） -->
             <div class="flex items-center gap-2.5 shrink-0">
-                <!-- 已解鎖時顯示「鎖定並離開後台」按鈕 -->
                 <button
                     id="lockAdminBtn"
                     type="button"
@@ -189,11 +200,10 @@
                     <span class="hidden sm:inline">鎖定並離開</span>
                 </button>
 
-                <!-- 管理後台 / 返回書房切換鈕（隱藏模式開啟且未解鎖時自動隱藏） -->
                 <button
                     id="toggleAdminBtn"
                     type="button"
-                    class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-lg text-xs font-medium border hairline-border bg-ivory text-espresso hover:border-terracotta/50 hover:text-terracotta transition-all shadow-2xs"
+                    class="hidden items-center gap-2 px-3.5 sm:px-4 py-2 rounded-lg text-xs font-medium border hairline-border bg-ivory text-espresso hover:border-terracotta/50 hover:text-terracotta transition-all shadow-2xs"
                 >
                     <span id="adminLockBadge" class="w-2 h-2 rounded-full bg-stone/50"></span>
                     <span id="toggleAdminText">管理後台</span>
@@ -241,8 +251,28 @@
             </div>
         </section>
 
+        <!-- 優化 4：精選閱讀路徑策展列 -->
+        <section class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-7 pb-2">
+            <div class="flex items-center justify-between gap-3 mb-3">
+                <div class="flex items-center gap-2">
+                    <span class="w-1.5 h-4 rounded-full bg-terracotta"></span>
+                    <span class="font-mono text-[11px] font-semibold tracking-widest uppercase text-sepia">CURATED PATHS · 精選閱讀路徑</span>
+                </div>
+                <button
+                    id="clearPathBtn"
+                    type="button"
+                    class="hidden text-xs font-medium text-terracotta hover:underline"
+                >
+                    顯示全部藏書 ✕
+                </button>
+            </div>
+            <div id="readingPathsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                <!-- 由 JS 動態生成 -->
+            </div>
+        </section>
+
         <!-- 搜尋、分類、排序與檢視切換控制列 -->
-        <section class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-7 pb-5 space-y-5">
+        <section class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-5 space-y-4">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <!-- 即時關鍵字搜尋 -->
                 <div class="relative w-full lg:max-w-md">
@@ -254,7 +284,7 @@
                     <input
                         id="searchInput"
                         type="text"
-                        placeholder="搜尋書名、作者、核心金句或重點摘要..."
+                        placeholder="搜尋書名、作者、主題標籤或核心金句..."
                         class="w-full pl-10 pr-9 py-2.5 text-sm bg-ivory border hairline-border rounded-xl text-espresso placeholder-stone/75 focus:outline-none focus:border-terracotta focus:ring-2 focus:ring-terracotta/15 transition-all"
                     >
                     <button
@@ -309,10 +339,17 @@
                 </div>
             </div>
 
-            <!-- 動態分類篩選標籤列（含各分類數量） -->
+            <!-- 動態分類篩選標籤列 + 目前篩選狀態 -->
             <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b hairline-border">
-                <div id="categoryFilters" class="flex flex-wrap items-center gap-2">
-                    <!-- 由 JS 動態生成 -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div id="categoryFilters" class="flex flex-wrap items-center gap-2">
+                        <!-- 由 JS 動態生成 -->
+                    </div>
+                    <!-- 已點選主題標籤的提示膠囊 -->
+                    <div id="activeTagBanner" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-terracotta/12 text-terracotta border border-terracotta/25">
+                        <span id="activeTagText">#標籤</span>
+                        <button id="clearTagBtn" type="button" class="hover:text-espresso font-bold ml-0.5" aria-label="清除標籤篩選">✕</button>
+                    </div>
                 </div>
                 <div class="font-mono text-xs text-stone">
                     SHOWING <span id="filteredCount" class="font-semibold text-espresso">0</span> VOLUMES
@@ -320,10 +357,10 @@
             </div>
         </section>
 
-        <!-- 書籍展示主區（支援書架卡片 Grid 與索引清單 List） -->
+        <!-- 書籍展示主區（items-start 確保單張展開留言抽屜時不拉高同列卡片） -->
         <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 flex-1">
             <!-- 書架卡片網格 -->
-            <div id="booksGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+            <div id="booksGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 items-start">
                 <!-- 由 JS 動態渲染 -->
             </div>
 
@@ -369,7 +406,7 @@
                         <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-sage/15 text-sage font-medium">ADMIN VERIFIED</span>
                     </div>
                     <p class="text-xs text-sepia mt-1 leading-relaxed">
-                        變更會即時自動儲存於本機 <code class="font-mono px-1.5 py-0.5 rounded bg-plinth text-espresso">localStorage</code>；若要發布更新至 GitHub Pages / Netlify，請點擊右側「複製靜態部署程式碼」貼回原始碼。
+                        變更會即時儲存於本機；修改完書籍、標籤或留言 API 後，點擊下方「🚀 發佈更新到 GitHub」即可自動同步公開網站。
                     </p>
                 </div>
             </div>
@@ -401,7 +438,7 @@
                     <span class="w-2 h-5 rounded-full bg-sage"></span>
                     <div>
                         <h3 class="font-serif text-base font-bold text-espresso">GitHub Pages 一鍵線上更新</h3>
-                        <p class="text-[11px] text-stone mt-0.5">設定一次 GitHub Token 後，以後在後台修改完書籍，按「發佈更新到 GitHub」即可直接更新公開網站（Token 僅儲存在您本機瀏覽器，不會外洩）。</p>
+                        <p class="text-[11px] text-stone mt-0.5">設定一次 GitHub Token 後，以後修改完書籍或留言 API 網址，按「發佈更新到 GitHub」即可直接更新公開網站。</p>
                     </div>
                 </div>
                 <button id="publishGithubBtn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-medium bg-sage text-ivory hover:bg-sage/90 transition-colors shadow-2xs shrink-0">
@@ -434,14 +471,40 @@
             </div>
         </section>
 
-        <!-- 2. 後台安全與權限設定（可摺疊/展開面板） -->
+        <!-- 1.8 讀後共鳴留言板 API 串接面板（Google Apps Script） -->
+        <section class="bg-ivory rounded-2xl border hairline-border p-5 shadow-2xs space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2 h-5 rounded-full bg-terracotta"></span>
+                    <div>
+                        <h3 class="font-serif text-base font-bold text-espresso">讀後共鳴留言板後端設定（Google Sheets + Apps Script）</h3>
+                        <p class="text-[11px] text-stone mt-0.5">貼上部署好的 Apps Script 網頁應用程式網址（結尾為 /exec），儲存後記得按上方「🚀 發佈更新到 GitHub」讓所有訪客生效。</p>
+                    </div>
+                </div>
+                <span id="commentsModeBadge" class="font-mono text-[10px] px-2.5 py-1 rounded-md bg-plinth text-sepia shrink-0">尚未串接雲端</span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5 pt-2 border-t hairline-border">
+                <input id="commentsApiUrlInput" type="url" placeholder="https://script.google.com/macros/s/xxxxxxxxxxxx/exec" class="flex-1 px-3.5 py-2 text-xs font-mono bg-parchment border hairline-border rounded-xl focus:outline-none focus:border-terracotta">
+                <button id="testCommentsApiBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-medium bg-plinth text-espresso hover:bg-espresso hover:text-parchment transition-colors shrink-0">
+                    測試連線
+                </button>
+                <button id="saveCommentsApiBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-medium bg-terracotta text-ivory hover:bg-terracotta/90 transition-colors shrink-0">
+                    儲存 API 網址
+                </button>
+            </div>
+            <p id="commentsApiStatusHint" class="text-[11px] text-stone">
+                未填寫網址前，留言抽屜會先以本機預覽模式運作；串接後所有訪客即可跨裝置即時共享留言，且你在管理員解鎖狀態下可直接於前台刪除不當留言。
+            </p>
+        </section>
+
+        <!-- 2. 後台安全與權限設定 -->
         <section class="bg-ivory rounded-2xl border hairline-border p-5 shadow-2xs space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5">
                     <span class="w-2 h-5 rounded-full bg-espresso"></span>
                     <h3 class="font-serif text-base font-bold text-espresso">後台權限與隱私設定（僅 Boris 擁有權限）</h3>
                 </div>
-                <!-- 隱藏後台入口模式開關 -->
                 <label class="inline-flex items-center gap-2.5 cursor-pointer select-none bg-parchment px-3.5 py-2 rounded-xl border hairline-border">
                     <input id="stealthModeToggle" type="checkbox" class="w-4 h-4 accent-[#8C5338] rounded cursor-pointer">
                     <span class="text-xs font-medium text-espresso">公開前台隱藏「管理後台」按鈕</span>
@@ -465,7 +528,7 @@
             </div>
 
             <p class="text-[11px] text-stone leading-relaxed">
-                🔒 隱藏入口說明：開啟「公開前台隱藏按鈕」後，一般訪客不會看到後台入口。你可以透過網址加上 <code class="font-mono text-espresso">?admin=1</code>、連續點擊頁尾「Boris的閱讀書房」<strong class="text-espresso">5 次</strong>，或按下快捷鍵 <code class="font-mono text-espresso">Ctrl + Shift + L</code>（Mac 為 <code class="font-mono text-espresso">Cmd + Shift + L</code>）喚出密碼驗證視窗。
+                🔒 隱藏入口說明：已預設開啟「公開前台隱藏按鈕」，一般訪客不會看到後台入口。你可以透過網址加上 <code class="font-mono text-espresso">?admin=1</code>、連續點擊頁尾「Boris的閱讀書房」<strong class="text-espresso">5 次</strong>，或按下快捷鍵 <code class="font-mono text-espresso">Ctrl + Shift + L</code>（Mac 為 <code class="font-mono text-espresso">Cmd + Shift + L</code>）喚出密碼驗證視窗。
             </p>
         </section>
 
@@ -525,6 +588,10 @@
                                     <!-- 動態分類快捷標籤 -->
                                 </div>
                             </div>
+                            <div class="sm:col-span-2">
+                                <label for="fieldTags" class="block text-xs font-medium text-espresso mb-1.5">跨分類主題標籤 Tags（以逗號分隔，建議 2～3 個）</label>
+                                <input id="fieldTags" type="text" placeholder="例如：教練對話, 提問力, 帶人思維" class="w-full px-3.5 py-2.5 text-sm bg-parchment border hairline-border rounded-xl focus:outline-none focus:border-terracotta focus:bg-ivory transition-colors">
+                            </div>
                             <div>
                                 <label for="fieldReadDate" class="block text-xs font-medium text-espresso mb-1.5">閱讀日期</label>
                                 <input id="fieldReadDate" type="date" class="w-full px-3.5 py-2.5 text-sm font-mono bg-parchment border hairline-border rounded-xl focus:outline-none focus:border-terracotta focus:bg-ivory transition-colors">
@@ -539,7 +606,7 @@
                         </div>
                     </div>
 
-                    <!-- 書封圖片連結（Google Drive 智慧轉換 + 完整不裁切預覽） -->
+                    <!-- 書封圖片連結 -->
                     <div class="space-y-3 pt-5 border-t hairline-border">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <h4 class="text-xs font-bold uppercase tracking-wider text-sepia flex items-center gap-2">
@@ -559,10 +626,9 @@
                             <div class="flex-1 w-full">
                                 <input id="fieldCoverUrl" type="text" placeholder="貼上圖片網址、./covers/檔名.jpg 或 Google Drive 共用連結" class="w-full px-3.5 py-2.5 text-sm bg-parchment border hairline-border rounded-xl focus:outline-none focus:border-terracotta focus:bg-ivory transition-colors">
                                 <p id="coverStatusHint" class="text-[11px] text-stone mt-1.5 leading-relaxed">
-                                    貼上 Google Drive 共用連結將自動轉換為穩定直連格式；留空時前台自動生成極簡典藏文字書封。
+                                    建議優先使用平面書封圖檔以維持書架整體一致性；貼上 Google Drive 共用連結會自動轉換為穩定直連格式。
                                 </p>
                             </div>
-                            <!-- 無裁切書封預覽框 -->
                             <div id="coverPreviewBox" class="w-24 h-32 rounded-xl border hairline-border bg-plinth shrink-0 p-2 flex items-center justify-center text-[10px] text-stone text-center leading-snug">
                                 書封預覽
                             </div>
@@ -673,13 +739,13 @@
                     </button>
                 </div>
 
-                <!-- 彈窗主體：桌面版雙欄、行動版單欄 -->
+                <!-- 彈窗主體 -->
                 <div class="p-5 sm:p-8 max-h-[84vh] overflow-y-auto">
                     <div class="grid grid-cols-1 md:grid-cols-12 gap-7 lg:gap-9 items-start">
 
-                        <!-- 左欄：完整無裁切書封 + 館藏詮釋資料 -->
+                        <!-- 左欄：書封 + 詮釋資料 -->
                         <aside class="md:col-span-4 space-y-5">
-                            <div id="modalCoverContainer" class="w-full aspect-[3/4] max-w-[240px] mx-auto md:max-w-none rounded-xl bg-plinth border hairline-border p-4 flex items-center justify-center">
+                            <div id="modalCoverContainer" class="w-full aspect-[3/4] max-w-[240px] mx-auto md:max-w-none rounded-xl book-stage border hairline-border p-4 flex items-center justify-center">
                                 <!-- 由 JS 動態填入無裁切書封 -->
                             </div>
 
@@ -698,22 +764,24 @@
                                         <div id="modalRating" class="flex items-center justify-end mt-0.5"></div>
                                     </div>
                                 </div>
+                                <div id="modalTagsWrap" class="hidden pt-2.5 border-t hairline-border">
+                                    <span class="block text-[10px] font-mono uppercase tracking-wider text-stone mb-1.5">TOPICS · 主題標籤</span>
+                                    <div id="modalTagsList" class="flex flex-wrap gap-1.5"></div>
+                                </div>
                             </div>
                         </aside>
 
-                        <!-- 右欄：書名、金句、YouTube 影音導讀、讀後報告統整、多檔案資源 -->
+                        <!-- 右欄：書名、金句、影片、報告、多檔案 -->
                         <div class="md:col-span-8 space-y-7 min-w-0">
                             <div>
                                 <h2 id="modalTitle" class="font-serif text-2xl sm:text-3xl font-bold text-espresso leading-snug"></h2>
                             </div>
 
-                            <!-- 1. 核心金句 -->
                             <blockquote class="pl-4 py-3 pr-4 border-l-[3px] border-terracotta bg-ivory rounded-r-xl border-y border-r hairline-border">
                                 <span class="block font-mono text-[10px] uppercase tracking-widest text-terracotta mb-1">KEY EXCERPT · 核心金句</span>
                                 <p id="modalQuote" class="font-serif text-sm sm:text-base text-espresso/95 italic leading-relaxed"></p>
                             </blockquote>
 
-                            <!-- 2. 影音導讀說明（無影片時自動隱藏） -->
                             <section id="modalVideoSection" class="hidden space-y-3">
                                 <div class="flex items-center justify-between">
                                     <h3 class="font-serif text-lg font-bold text-espresso flex items-center gap-2">
@@ -729,7 +797,6 @@
                                 </div>
                             </section>
 
-                            <!-- 3. 讀後報告統整 -->
                             <section class="bg-ivory rounded-2xl border hairline-border p-5 sm:p-6 space-y-6">
                                 <div>
                                     <h3 class="font-serif text-lg font-bold text-espresso mb-3 flex items-center gap-2">
@@ -750,7 +817,6 @@
                                 </div>
                             </section>
 
-                            <!-- 4. 多檔案資源庫 -->
                             <section id="modalAttachmentsSection" class="hidden space-y-3">
                                 <div class="flex items-center justify-between">
                                     <h3 class="font-serif text-lg font-bold text-espresso flex items-center gap-2">
@@ -814,7 +880,7 @@
         </div>
     </div>
 
-    <!-- ==================== 自訂確認對話框（取代 confirm()） ==================== -->
+    <!-- ==================== 自訂確認對話框 ==================== -->
     <div id="confirmDialog" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
         <div id="confirmBackdrop" class="fixed inset-0 bg-espresso/50 backdrop-blur-xs"></div>
         <div class="relative w-full max-w-sm bg-ivory rounded-2xl border hairline-border shadow-xl p-6 space-y-4 animate-modal">
@@ -837,13 +903,13 @@
     <!-- ==================== JavaScript 資料與完整邏輯 ==================== -->
     <script>
         /* =====================================================================
-         *  1. 管理員安全設定（預設密碼：boris2026）
-         *     - 部署至公開平台前，可在後台修改密碼並點擊「複製靜態部署程式碼」同步更新此區塊
+         *  1. 管理員安全設定、留言 API 網址與館藏預設資料
          * ===================================================================== */
         // === BORIS_SYNC_CONFIG_START ===
         const ADMIN_CONFIG = {
         "passwordHash": "b110c8042d117592a2c56475b340f64d658247503ca1d63a9aa68cd124403636",
-        "stealthMode": false
+        "stealthMode": true,
+        "commentsApiUrl": ""
 };
 
         const defaultBooksData = [
@@ -852,6 +918,7 @@
                 "title": "被賦能的高效對話",
                 "author": "瑪麗蓮·阿特金森, 蕾·切爾斯",
                 "category": "領導與系統",
+                "tags": ["教練對話", "深度聆聽", "提問力"],
                 "rating": 5,
                 "readDate": "2026-12-05",
                 "coverUrl": "https://drive.google.com/thumbnail?id=1PVEqm1BqNo3ShtVhVVqeQ4JvKgX8KJrf&sz=w1000",
@@ -878,6 +945,7 @@
                 "title": "重啟人生",
                 "author": "亞瑟．布魯克斯",
                 "category": "心理成長",
+                "tags": ["第二曲線", "減法人生", "關係經營"],
                 "rating": 5,
                 "readDate": "2026-11-15",
                 "coverUrl": "https://drive.google.com/thumbnail?id=1g8AUBVPSa9KoTBxk2eKiIq5z70I8qaBH&sz=w1000",
@@ -904,6 +972,7 @@
                 "title": "卡住你的，不是人生，是選擇",
                 "author": "蘇菲．莫特",
                 "category": "心理成長",
+                "tags": ["決策思維", "正念覺察", "突破慣性"],
                 "rating": 4.5,
                 "readDate": "2026-11-18",
                 "coverUrl": "https://drive.google.com/thumbnail?id=1n-67RtWfsQYCnSfAiLCqHFz_is4PrNcA&sz=w1000",
@@ -930,6 +999,7 @@
                 "title": "窮查理的普通常識",
                 "author": "查理．蒙格",
                 "category": "商業投資",
+                "tags": ["多元思維", "逆向思考", "決策思維"],
                 "rating": 4,
                 "readDate": "2026-11-20",
                 "coverUrl": "https://drive.google.com/thumbnail?id=1Pg8A3-fuQAa8Sfky6KsUWWl4LeZ4jQvr&sz=w1000",
@@ -956,6 +1026,7 @@
                 "title": "隨他們去",
                 "author": "梅爾．羅賓斯",
                 "category": "心理成長",
+                "tags": ["情緒界線", "關係經營", "自我覺察"],
                 "rating": 4.5,
                 "readDate": "2026-10-30",
                 "coverUrl": "https://drive.google.com/thumbnail?id=1Z3PVZjWLgrP6EEsXVe6l-UUXMdiHm6S9&sz=w1000",
@@ -982,6 +1053,7 @@
                 "title": "花錢的藝術",
                 "author": "摩根．豪瑟",
                 "category": "商業投資",
+                "tags": ["金錢觀", "時間自由", "減法人生"],
                 "rating": 4,
                 "readDate": "2026-10-24",
                 "coverUrl": "https://drive.google.com/thumbnail?id=1bDQJ1XN9nLXfAoquqWPcvOaEEGbacczJ&sz=w1000",
@@ -1008,6 +1080,7 @@
                 "title": "郝會讀書",
                 "author": "郝旭烈",
                 "category": "領導與系統",
+                "tags": ["閱讀系統", "輸出習慣", "終身成長"],
                 "rating": 4,
                 "readDate": "2026-05-20",
                 "coverUrl": "https://drive.google.com/thumbnail?id=1YLdGSsycR9QB9Y0bFPLdSyjkqOPk4f9P&sz=w1000",
@@ -1034,6 +1107,7 @@
                 "title": "薩提爾教練模式",
                 "author": "陳茂雄/ 林文琇",
                 "category": "領導與系統",
+                "tags": ["教練對話", "冰山理論", "帶人思維"],
                 "rating": 4.5,
                 "readDate": "2026-05-13",
                 "coverUrl": "https://drive.google.com/thumbnail?id=1rAxR2xzIvroxE-sLC-cjgyDfbifnCVnL&sz=w1000",
@@ -1059,6 +1133,7 @@
                 "title": "放手去活",
                 "author": "馬歇．葛史密斯/ 馬克．瑞特",
                 "category": "心理成長",
+                "tags": ["無悔行動", "第二曲線", "自我實現"],
                 "rating": 5,
                 "readDate": "2026-05-03",
                 "coverUrl": "https://drive.google.com/thumbnail?id=1DERokejNeRu493G52J09uDDCdAUGD2VG&sz=w1000",
@@ -1085,6 +1160,7 @@
                 "title": "一個人的療癒",
                 "author": "John W. James, Russell Friedman",
                 "category": "心理成長",
+                "tags": ["情緒療癒", "自我覺察", "原諒與放下"],
                 "rating": 5,
                 "readDate": "2026-04-25",
                 "coverUrl": "https://drive.google.com/thumbnail?id=1cVckruCcTrGdlpujevsHCewtCm0k6JtG&sz=w1000",
@@ -1111,6 +1187,7 @@
                 "title": "內在原力",
                 "author": "愛瑞克",
                 "category": "心理成長",
+                "tags": ["一人公司", "利他思維", "終身成長"],
                 "rating": 4,
                 "readDate": "2026-04-19",
                 "coverUrl": "https://drive.google.com/thumbnail?id=1WN846SY_02x1xZUEdFciS5976DIeh5BS&sz=w1000",
@@ -1136,21 +1213,57 @@
         // === BORIS_SYNC_CONFIG_END ===
 
         /* =====================================================================
+         *  2. 精選閱讀路徑設定（可依藏書增長自由擴充）
+         * ===================================================================== */
+        const CURATED_PATHS = [
+            {
+                id: 'path-second-curve',
+                kicker: 'PATH 01',
+                title: '重校人生下半場',
+                subtitle: '從減法滿足到無悔行動',
+                bookIds: ['book-1797152342906', 'book-1797151852788', 'book-1797130482342']
+            },
+            {
+                id: 'path-coaching',
+                kicker: 'PATH 02',
+                title: '教練式領導與對話',
+                subtitle: '從提問賦能到團隊覺察',
+                bookIds: ['book-1797152777485', 'book-1797149285311', 'book-01']
+            },
+            {
+                id: 'path-wealth-mindset',
+                kicker: 'PATH 03',
+                title: '財務與決策底層思維',
+                subtitle: '多元模型與時間自主權',
+                bookIds: ['book-1797151474678', 'book-1797150521145']
+            }
+        ];
+
+        /* =====================================================================
          *  3. 本地儲存 Key 與應用程式狀態初始化
          * ===================================================================== */
-        const BOOKS_STORAGE_KEY = 'boris_reading_study_books_v2';
-        const ADMIN_CFG_STORAGE_KEY = 'boris_reading_study_admin_cfg_v2';
+        const BOOKS_STORAGE_KEY = 'boris_reading_study_books_v3';
+        const ADMIN_CFG_STORAGE_KEY = 'boris_reading_study_admin_cfg_v3';
+        const LOCAL_COMMENTS_KEY = 'boris_reading_study_comments_local_v1';
         const ADMIN_SESSION_KEY = 'boris_reading_study_unlocked_v2';
 
         let adminConfig = loadAdminConfig();
         let booksData = loadBooksData();
         let isAdminUnlocked = sessionStorage.getItem(ADMIN_SESSION_KEY) === 'true';
-        let currentView = 'frontend';      // 'frontend' | 'admin'
-        let displayLayout = 'grid';        // 'grid' | 'list'
+        let currentView = 'frontend';
+        let displayLayout = 'grid';
         let currentCategory = '全部';
+        let currentTag = '';
+        let currentPathId = '';
         let currentSearch = '';
         let currentSort = 'date-desc';
         let editingBookId = null;
+
+        // 留言狀態：依 bookId 分組快取 + 記錄已展開的抽屜
+        let commentsByBook = {};
+        let commentsLoaded = false;
+        let commentsLoading = false;
+        const openCommentDrawers = new Set();
 
         function loadAdminConfig() {
             try {
@@ -1159,17 +1272,18 @@
                     const parsed = JSON.parse(raw);
                     return {
                         passwordHash: parsed.passwordHash || ADMIN_CONFIG.passwordHash,
-                        stealthMode: Boolean(parsed.stealthMode)
+                        stealthMode: parsed.stealthMode !== undefined ? Boolean(parsed.stealthMode) : Boolean(ADMIN_CONFIG.stealthMode),
+                        commentsApiUrl: parsed.commentsApiUrl !== undefined ? String(parsed.commentsApiUrl).trim() : String(ADMIN_CONFIG.commentsApiUrl || '').trim()
                     };
                 }
-            } catch (e) { /* 忽略讀取錯誤 */ }
+            } catch (e) { /* ignore */ }
             return { ...ADMIN_CONFIG };
         }
 
         function saveAdminConfig() {
             try {
                 localStorage.setItem(ADMIN_CFG_STORAGE_KEY, JSON.stringify(adminConfig));
-            } catch (e) { /* 忽略寫入錯誤 */ }
+            } catch (e) { /* ignore */ }
         }
 
         function loadBooksData() {
@@ -1179,7 +1293,7 @@
                     const parsed = JSON.parse(raw);
                     if (Array.isArray(parsed)) return parsed;
                 }
-            } catch (e) { /* 忽略讀取錯誤 */ }
+            } catch (e) { /* ignore */ }
             return JSON.parse(JSON.stringify(defaultBooksData));
         }
 
@@ -1195,14 +1309,12 @@
          *  4. SHA-256 密碼雜湊與後台權限驗證機制
          * ===================================================================== */
         async function computeSha256Hex(plainText) {
-            // 若在非安全上下文 (http 且非 localhost) 無法使用 subtle，提供純 JS 後備
             if (window.crypto && window.crypto.subtle) {
                 const msgUint8 = new TextEncoder().encode(plainText);
                 const hashBuffer = await window.crypto.subtle.digest('SHA-256', msgUint8);
                 const hashArray = Array.from(new Uint8Array(hashBuffer));
                 return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
             }
-            // 簡易備援雜湊
             let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
             for (let i = 0; i < plainText.length; i++) {
                 const ch = plainText.charCodeAt(i);
@@ -1212,7 +1324,6 @@
             return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
         }
 
-        // 若尚未設定任何雜湊值（或仍為舊版佔位雜湊）時才套用預設密碼 "boris2026"
         (async function ensureDefaultHash() {
             if (!adminConfig.passwordHash || adminConfig.passwordHash === '8c2d5e67d39758e52778672940f53c349b814e046f0e1f459a282c8b0234821c') {
                 adminConfig.passwordHash = await computeSha256Hex('boris2026');
@@ -1240,7 +1351,6 @@
                 adminLockBadge.className = 'w-2 h-2 rounded-full bg-stone/50';
                 toggleAdminText.textContent = '管理後台';
 
-                // 若開啟隱藏後台入口模式且尚未解鎖，從公開導覽列隱藏按鈕
                 if (adminConfig.stealthMode) {
                     toggleAdminBtn.classList.add('hidden');
                     toggleAdminBtn.classList.remove('inline-flex');
@@ -1251,11 +1361,25 @@
             }
         }
 
+        function updateCommentsApiAdminUI() {
+            const urlInput = document.getElementById('commentsApiUrlInput');
+            const badge = document.getElementById('commentsModeBadge');
+            urlInput.value = adminConfig.commentsApiUrl || '';
+            if (adminConfig.commentsApiUrl) {
+                badge.textContent = 'GOOGLE SHEETS 雲端模式';
+                badge.className = 'font-mono text-[10px] px-2.5 py-1 rounded-md bg-sage/15 text-sage font-medium shrink-0';
+            } else {
+                badge.textContent = '本機預覽模式';
+                badge.className = 'font-mono text-[10px] px-2.5 py-1 rounded-md bg-plinth text-sepia shrink-0';
+            }
+        }
+
         function switchToAdminView() {
             currentView = 'admin';
             frontendView.classList.add('hidden');
             adminView.classList.remove('hidden');
             document.getElementById('stealthModeToggle').checked = adminConfig.stealthMode;
+            updateCommentsApiAdminUI();
             updateAdminHeaderUI();
             renderAdminList();
             renderCategoryChips();
@@ -1268,12 +1392,12 @@
             frontendView.classList.remove('hidden');
             updateAdminHeaderUI();
             renderStatsBar();
+            renderReadingPaths();
             renderCategories();
             renderBooks();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // 密碼驗證彈窗控制
         const authModal = document.getElementById('authModal');
         const authPasswordInput = document.getElementById('authPasswordInput');
         const authErrorMsg = document.getElementById('authErrorMsg');
@@ -1312,13 +1436,9 @@
         document.getElementById('authBackdrop').addEventListener('click', closeAuthModal);
 
         toggleAdminBtn.addEventListener('click', () => {
-            if (!isAdminUnlocked) {
-                openAuthModal();
-            } else if (currentView === 'frontend') {
-                switchToAdminView();
-            } else {
-                switchToFrontendView();
-            }
+            if (!isAdminUnlocked) openAuthModal();
+            else if (currentView === 'frontend') switchToAdminView();
+            else switchToFrontendView();
         });
 
         lockAdminBtn.addEventListener('click', () => {
@@ -1333,13 +1453,10 @@
             if (currentView !== 'frontend') switchToFrontendView();
         });
 
-        // 三種秘密觸發後台驗證方式（適用於隱藏模式）
-        // 1. 網址參數 ?admin=1
         if (new URLSearchParams(window.location.search).get('admin') === '1') {
             setTimeout(openAuthModal, 150);
         }
 
-        // 2. 連續點擊頁尾「Boris的閱讀書房」5 次
         let secretClickCount = 0;
         let secretClickTimer = null;
         document.getElementById('footerSecretTrigger').addEventListener('click', () => {
@@ -1352,7 +1469,6 @@
             }
         });
 
-        // 3. 快捷鍵 Ctrl + Shift + L 或 Cmd + Shift + L
         document.addEventListener('keydown', (e) => {
             if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'l') {
                 e.preventDefault();
@@ -1374,7 +1490,7 @@
 
         function createFallbackCoverHTML(title, author) {
             return `
-                <div class="w-full max-w-[165px] aspect-[3/4] rounded-[4px] bg-gradient-to-br from-[#EAE3D5] via-[#DFD5C5] to-[#D1C4B0] p-4 flex flex-col justify-between text-espresso physical-book-shadow border hairline-border">
+                <div class="h-[196px] w-[136px] rounded-[4px] bg-gradient-to-br from-[#EAE3D5] via-[#DFD5C5] to-[#D1C4B0] p-4 flex flex-col justify-between text-espresso physical-book-shadow border hairline-border relative z-10">
                     <div class="w-7 h-0.5 bg-terracotta"></div>
                     <div>
                         <p class="font-serif font-bold text-sm leading-snug line-clamp-3 mb-1.5">${escapeHTML(title || '未命名書籍')}</p>
@@ -1431,7 +1547,6 @@
             }, 2800);
         }
 
-        // 自訂確認對話框（絕不使用 confirm()）
         let confirmCallback = null;
         const confirmDialog = document.getElementById('confirmDialog');
         function openConfirmDialog(title, message, onConfirm) {
@@ -1475,7 +1590,211 @@
         };
 
         /* =====================================================================
-         *  6. 前台渲染：統計列、分類篩選、書架卡片網格、索引清單與詳情彈窗
+         *  6. 讀後共鳴留言系統（Google Sheets + Apps Script / 本機預覽備援）
+         * ===================================================================== */
+        function loadLocalCommentsMap() {
+            try {
+                const raw = localStorage.getItem(LOCAL_COMMENTS_KEY);
+                if (raw) return JSON.parse(raw);
+            } catch (e) { /* ignore */ }
+            return {};
+        }
+
+        function saveLocalCommentsMap(map) {
+            try {
+                localStorage.setItem(LOCAL_COMMENTS_KEY, JSON.stringify(map));
+            } catch (e) { /* ignore */ }
+        }
+
+        function groupCommentsByBook(list) {
+            const map = {};
+            (list || []).forEach(c => {
+                if (!c || !c.bookId) return;
+                if (!map[c.bookId]) map[c.bookId] = [];
+                map[c.bookId].push(c);
+            });
+            return map;
+        }
+
+        async function fetchAllComments() {
+            if (commentsLoading) return;
+            commentsLoading = true;
+
+            const apiUrl = (adminConfig.commentsApiUrl || '').trim();
+            if (!apiUrl) {
+                commentsByBook = loadLocalCommentsMap();
+                commentsLoaded = true;
+                commentsLoading = false;
+                refreshAllCommentCountersAndDrawers();
+                return;
+            }
+
+            try {
+                const sep = apiUrl.includes('?') ? '&' : '?';
+                const res = await fetch(`${apiUrl}${sep}action=getAllComments`, { cache: 'no-store' });
+                const data = await res.json();
+                if (data && data.ok && Array.isArray(data.comments)) {
+                    commentsByBook = groupCommentsByBook(data.comments);
+                    commentsLoaded = true;
+                }
+            } catch (err) {
+                console.warn('留言讀取失敗：', err);
+            } finally {
+                commentsLoading = false;
+                refreshAllCommentCountersAndDrawers();
+            }
+        }
+
+        function buildCommentsListHTML(bookId) {
+            const list = commentsByBook[bookId] || [];
+            if (commentsLoading && !commentsLoaded) {
+                return `<p class="text-xs text-stone py-2 text-center">載入書友共鳴中...</p>`;
+            }
+            if (list.length === 0) {
+                return `<p class="text-xs text-stone py-2">還沒有留言，歡迎寫下這本書帶給你的啟發。</p>`;
+            }
+
+            return list.map(c => `
+                <div class="bg-ivory border hairline-border rounded-xl p-3 space-y-1.5">
+                    <div class="flex items-center justify-between gap-2 text-[11px] text-stone">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="font-semibold text-espresso truncate">${escapeHTML(c.author || '書友')}</span>
+                            <span class="px-2 py-0.5 rounded-full bg-plinth text-sepia text-[10px] shrink-0">${escapeHTML(c.tag || '金句共鳴')}</span>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="font-mono text-[10px]">${escapeHTML(c.createdAt || '')}</span>
+                            ${isAdminUnlocked
+                                ? `<button type="button" data-del-cmt-id="${escapeHTML(c.id)}" data-del-book-id="${escapeHTML(bookId)}" class="delete-comment-btn text-[10px] text-red-700 hover:underline">刪除</button>`
+                                : ''
+                            }
+                        </div>
+                    </div>
+                    <p class="text-xs text-espresso/90 leading-relaxed whitespace-pre-line break-words">${escapeHTML(c.content || '')}</p>
+                </div>
+            `).join('');
+        }
+
+        function refreshSingleBookCommentUI(bookId) {
+            const list = commentsByBook[bookId] || [];
+            const countBadge = document.querySelector(`.comment-count-badge[data-book-id="${CSS.escape(bookId)}"]`);
+            const labelSpan = document.querySelector(`.comment-btn-label[data-book-id="${CSS.escape(bookId)}"]`);
+            if (countBadge) countBadge.textContent = list.length;
+            if (labelSpan) labelSpan.textContent = list.length > 0 ? `讀後共鳴 (${list.length})` : '寫下共鳴';
+
+            const listContainer = document.querySelector(`.comment-list-container[data-book-id="${CSS.escape(bookId)}"]`);
+            if (listContainer) {
+                listContainer.innerHTML = buildCommentsListHTML(bookId);
+                bindDeleteCommentButtons(listContainer);
+            }
+        }
+
+        function refreshAllCommentCountersAndDrawers() {
+            booksData.forEach(b => refreshSingleBookCommentUI(b.id));
+        }
+
+        function bindDeleteCommentButtons(rootEl) {
+            rootEl.querySelectorAll('.delete-comment-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const commentId = btn.dataset.delCmtId;
+                    const bookId = btn.dataset.delBookId;
+                    openConfirmDialog('刪除這則留言', '確定要隱藏／刪除這則讀後共鳴留言嗎？', () => {
+                        handleDeleteComment(bookId, commentId);
+                    });
+                });
+            });
+        }
+
+        async function handleCommentSubmit(e, bookId) {
+            e.preventDefault();
+            e.stopPropagation();
+            const form = e.target;
+            const authorInput = form.querySelector('.comment-author-input');
+            const textInput = form.querySelector('.comment-text-input');
+            const tagInput = form.querySelector(`input[name="cmt-tag-${CSS.escape(bookId)}"]:checked`);
+            const submitBtn = form.querySelector('.comment-submit-btn');
+
+            const author = (authorInput.value || '').trim() || '書友';
+            const content = (textInput.value || '').trim();
+            const tag = tagInput ? tagInput.value : '金句共鳴';
+
+            if (!content) {
+                showToast('請先寫下你的想法或共鳴內容', 'error');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = '送出中...';
+
+            const apiUrl = (adminConfig.commentsApiUrl || '').trim();
+            try {
+                if (!apiUrl) {
+                    // 本機預覽模式
+                    const now = new Date();
+                    const stamp = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+                    const newCmt = { id: `local-${Date.now()}`, bookId, author, tag, content, createdAt: stamp };
+                    if (!commentsByBook[bookId]) commentsByBook[bookId] = [];
+                    commentsByBook[bookId].unshift(newCmt);
+                    saveLocalCommentsMap(commentsByBook);
+                    form.reset();
+                    refreshSingleBookCommentUI(bookId);
+                    showToast('已送出共鳴（本機預覽模式，串接 Google Sheets 後將同步全站）');
+                } else {
+                    // 使用 text/plain 避免觸發 GAS 不支援的 CORS Preflight
+                    const res = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: 'addComment', bookId, author, tag, content })
+                    });
+                    const data = await res.json();
+                    if (!data || !data.ok) {
+                        throw new Error((data && data.error) || '送出留言失敗');
+                    }
+                    if (!commentsByBook[bookId]) commentsByBook[bookId] = [];
+                    commentsByBook[bookId].unshift(data.comment);
+                    form.reset();
+                    refreshSingleBookCommentUI(bookId);
+                    showToast('感謝分享！你的讀後共鳴已送出');
+                }
+            } catch (err) {
+                showToast(`送出失敗：${err.message}`, 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '送出共鳴';
+            }
+        }
+
+        async function handleDeleteComment(bookId, commentId) {
+            const apiUrl = (adminConfig.commentsApiUrl || '').trim();
+            try {
+                if (!apiUrl) {
+                    commentsByBook[bookId] = (commentsByBook[bookId] || []).filter(c => c.id !== commentId);
+                    saveLocalCommentsMap(commentsByBook);
+                    refreshSingleBookCommentUI(bookId);
+                    showToast('已刪除本機預覽留言');
+                    return;
+                }
+                const res = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'deleteComment',
+                        commentId,
+                        adminHash: adminConfig.passwordHash
+                    })
+                });
+                const data = await res.json();
+                if (!data || !data.ok) throw new Error((data && data.error) || '刪除失敗');
+                commentsByBook[bookId] = (commentsByBook[bookId] || []).filter(c => c.id !== commentId);
+                refreshSingleBookCommentUI(bookId);
+                showToast('已從雲端移除該則留言');
+            } catch (err) {
+                showToast(`刪除失敗：${err.message}`, 'error');
+            }
+        }
+
+        /* =====================================================================
+         *  7. 前台渲染：統計列、精選路徑、分類與標籤、書架卡片、索引清單與詳情彈窗
          * ===================================================================== */
         function renderStatsBar() {
             const total = booksData.length;
@@ -1491,6 +1810,52 @@
             document.getElementById('statAssetCount').textContent = String(assets).padStart(2, '0');
         }
 
+        function renderReadingPaths() {
+            const grid = document.getElementById('readingPathsGrid');
+            const clearPathBtn = document.getElementById('clearPathBtn');
+            clearPathBtn.classList.toggle('hidden', !currentPathId);
+
+            grid.innerHTML = CURATED_PATHS.map(path => {
+                const existingCount = path.bookIds.filter(id => booksData.some(b => b.id === id)).length;
+                const isActive = currentPathId === path.id;
+                const cardCls = isActive
+                    ? 'bg-espresso text-parchment border-espresso shadow-md'
+                    : 'bg-ivory text-espresso border-[#1C1B18]/10 hover:border-terracotta/50 hover:shadow-xs';
+                return `
+                    <button type="button" data-path-id="${escapeHTML(path.id)}" class="path-select-btn text-left p-4 rounded-xl border transition-all flex flex-col justify-between gap-1.5 ${cardCls}">
+                        <div class="flex items-center justify-between gap-2 w-full">
+                            <span class="font-mono text-[10px] tracking-widest ${isActive ? 'text-parchment/70' : 'text-terracotta'}">${escapeHTML(path.kicker)}</span>
+                            <span class="font-mono text-[10px] px-2 py-0.5 rounded ${isActive ? 'bg-ivory/15 text-parchment' : 'bg-plinth text-sepia'}">${existingCount} 冊循序</span>
+                        </div>
+                        <div>
+                            <p class="font-serif text-sm sm:text-[15px] font-bold leading-snug">${escapeHTML(path.title)}</p>
+                            <p class="text-[11px] mt-0.5 ${isActive ? 'text-parchment/75' : 'text-stone'}">${escapeHTML(path.subtitle)}</p>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            grid.querySelectorAll('.path-select-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const pid = btn.dataset.pathId;
+                    currentPathId = (currentPathId === pid) ? '' : pid;
+                    if (currentPathId) {
+                        currentCategory = '全部';
+                        currentTag = '';
+                    }
+                    renderReadingPaths();
+                    renderCategories();
+                    renderBooks();
+                });
+            });
+        }
+
+        document.getElementById('clearPathBtn').addEventListener('click', () => {
+            currentPathId = '';
+            renderReadingPaths();
+            renderBooks();
+        });
+
         function renderCategories() {
             const counts = {};
             booksData.forEach(b => {
@@ -1502,7 +1867,7 @@
 
             const container = document.getElementById('categoryFilters');
             container.innerHTML = categories.map(cat => {
-                const isActive = cat === currentCategory;
+                const isActive = !currentPathId && cat === currentCategory;
                 const count = cat === '全部' ? booksData.length : counts[cat];
                 const btnCls = isActive
                     ? 'bg-espresso text-parchment border-espresso shadow-2xs'
@@ -1517,26 +1882,51 @@
 
             container.querySelectorAll('.category-pill').forEach(btn => {
                 btn.addEventListener('click', () => {
+                    currentPathId = '';
                     currentCategory = btn.dataset.category;
+                    renderReadingPaths();
                     renderCategories();
                     renderBooks();
                 });
             });
+
+            // 更新已選主題標籤提示
+            const tagBanner = document.getElementById('activeTagBanner');
+            const tagText = document.getElementById('activeTagText');
+            if (currentTag) {
+                tagText.textContent = `#${currentTag}`;
+                tagBanner.classList.remove('hidden');
+            } else {
+                tagBanner.classList.add('hidden');
+            }
         }
+
+        document.getElementById('clearTagBtn').addEventListener('click', () => {
+            currentTag = '';
+            renderCategories();
+            renderBooks();
+        });
 
         function getFilteredAndSortedBooks() {
             const kw = currentSearch.trim().toLowerCase();
+
+            // 若有啟用「精選閱讀路徑」，直接依該路徑建議閱讀順序排列
+            if (currentPathId) {
+                const pathObj = CURATED_PATHS.find(p => p.id === currentPathId);
+                if (pathObj) {
+                    const ordered = pathObj.bookIds
+                        .map(id => booksData.find(b => b.id === id))
+                        .filter(Boolean);
+                    if (!kw) return ordered;
+                    return ordered.filter(book => matchKeyword(book, kw));
+                }
+            }
+
             const list = booksData.filter(book => {
                 if (currentCategory !== '全部' && (book.category || '未分類') !== currentCategory) return false;
+                if (currentTag && !(Array.isArray(book.tags) && book.tags.includes(currentTag))) return false;
                 if (!kw) return true;
-                const searchable = [
-                    book.title,
-                    book.author,
-                    book.quote,
-                    book.summary,
-                    ...(Array.isArray(book.takeaways) ? book.takeaways : [])
-                ].join(' ').toLowerCase();
-                return searchable.includes(kw);
+                return matchKeyword(book, kw);
             });
 
             list.sort((a, b) => {
@@ -1547,6 +1937,18 @@
             });
 
             return list;
+        }
+
+        function matchKeyword(book, kw) {
+            const searchable = [
+                book.title,
+                book.author,
+                book.quote,
+                book.summary,
+                ...(Array.isArray(book.tags) ? book.tags : []),
+                ...(Array.isArray(book.takeaways) ? book.takeaways : [])
+            ].join(' ').toLowerCase();
+            return searchable.includes(kw);
         }
 
         function renderBooks() {
@@ -1571,72 +1973,189 @@
 
                 booksGrid.innerHTML = filtered.map((book, idx) => {
                     const indexNum = String(idx + 1).padStart(2, '0');
+                    const prefixLabel = currentPathId ? `STEP ${indexNum}` : `NO.${indexNum}`;
                     const hasVideo = Boolean(book.videoEmbedUrl && book.videoEmbedUrl.trim());
                     const attachCount = Array.isArray(book.attachments) ? book.attachments.length : 0;
+                    const tags = Array.isArray(book.tags) ? book.tags.slice(0, 3) : [];
+                    const bookComments = commentsByBook[book.id] || [];
+                    const isDrawerOpen = openCommentDrawers.has(book.id);
 
                     return `
-                        <article data-book-id="${escapeHTML(book.id)}" class="book-item-trigger editorial-card rounded-2xl overflow-hidden flex flex-col cursor-pointer group">
-                            <!-- 頂部詮釋標頭列（完全獨立於書封之外，絕不遮擋書封任何一角） -->
-                            <div class="px-4 py-3 border-b hairline-border bg-ivory flex items-center justify-between gap-2">
-                                <div class="flex items-center gap-2 min-w-0">
-                                    <span class="font-mono text-[11px] font-medium text-stone">NO.${indexNum}</span>
-                                    <span class="px-2 py-0.5 rounded text-[11px] font-medium bg-sage/12 text-sage truncate">${escapeHTML(book.category || '未分類')}</span>
+                        <article class="editorial-card rounded-2xl overflow-hidden flex flex-col">
+                            <!-- 上半部可點擊開啟詳情彈窗 -->
+                            <div data-book-id="${escapeHTML(book.id)}" class="book-open-trigger cursor-pointer group flex flex-col">
+                                <!-- 頂部極簡標頭（移除重複文字標籤，改用精緻微圖示） -->
+                                <div class="px-4 py-3 border-b hairline-border bg-ivory flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <span class="font-mono text-[11px] font-semibold ${currentPathId ? 'text-terracotta' : 'text-stone'}">${prefixLabel}</span>
+                                        <span class="px-2 py-0.5 rounded text-[11px] font-medium bg-sage/12 text-sage truncate">${escapeHTML(book.category || '未分類')}</span>
+                                    </div>
+                                    <div class="flex items-center gap-2 text-stone shrink-0" title="收錄影音與報告附件">
+                                        ${hasVideo ? `<span class="inline-flex items-center text-terracotta/85" title="含影音導讀"><svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>` : ''}
+                                        ${attachCount > 0 ? `<span class="inline-flex items-center gap-0.5 font-mono text-[10px] text-sepia" title="收錄 ${attachCount} 份報告檔案"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>${attachCount}</span>` : ''}
+                                    </div>
                                 </div>
-                                <div class="flex items-center gap-1.5 shrink-0">
-                                    ${hasVideo ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-terracotta/12 text-terracotta"><svg class="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>影音導讀</span>` : ''}
-                                    ${attachCount > 0 ? `<span class="font-mono inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-plinth text-sepia">${attachCount} 附件</span>` : ''}
+
+                                <!-- 統一等高書封展示舞台（鎖定 196px 高度、零裁切、柔和書脊陰影） -->
+                                <div class="h-60 book-stage border-b hairline-border px-5 py-4 flex items-center justify-center">
+                                    ${book.coverUrl
+                                        ? `<img src="${escapeHTML(book.coverUrl)}" alt="${escapeHTML(book.title)} 封面" loading="lazy" class="h-[196px] w-auto max-w-[168px] object-contain rounded-[3px] physical-book-shadow relative z-10 group-hover:-translate-y-1 transition-transform duration-300" onerror="this.parentElement.innerHTML = createFallbackCoverHTML('${escapeHTML(book.title)}', '${escapeHTML(book.author)}')">`
+                                        : createFallbackCoverHTML(book.title, book.author)
+                                    }
+                                </div>
+
+                                <!-- 卡片文字區 -->
+                                <div class="px-6 pt-5 pb-4 flex flex-col">
+                                    <div class="flex items-center justify-between gap-2 mb-2.5">
+                                        <div class="flex items-center">${renderStarsHTML(book.rating)}</div>
+                                        <span class="font-mono text-[11px] text-stone tabular-nums">${formatDisplayDate(book.readDate)}</span>
+                                    </div>
+
+                                    <h3 class="font-serif text-lg sm:text-xl font-bold text-espresso leading-snug mb-1 group-hover:text-terracotta transition-colors line-clamp-2">
+                                        ${escapeHTML(book.title)}
+                                    </h3>
+                                    <p class="text-xs text-stone mb-3.5">${escapeHTML(book.author || '未知作者')}</p>
+
+                                    <blockquote class="pl-3.5 border-l-2 border-terracotta/55 mb-4">
+                                        <p class="font-serif text-[13px] text-sepia italic leading-relaxed line-clamp-3">
+                                            「${escapeHTML(book.quote || '點擊查閱完整讀後報告與附件')}」
+                                        </p>
+                                    </blockquote>
                                 </div>
                             </div>
 
-                            <!-- 專屬典藏書封陳列框（完整呈現整本書全貌，零裁切） -->
-                            <div class="h-64 bg-plinth/85 border-b hairline-border p-5 flex items-center justify-center">
-                                ${book.coverUrl
-                                    ? `<img src="${escapeHTML(book.coverUrl)}" alt="${escapeHTML(book.title)} 封面" loading="lazy" class="max-h-full max-w-full w-auto h-auto object-contain rounded-[3px] physical-book-shadow group-hover:scale-[1.03] transition-transform duration-500" onerror="this.parentElement.innerHTML = createFallbackCoverHTML('${escapeHTML(book.title)}', '${escapeHTML(book.author)}')">`
-                                    : createFallbackCoverHTML(book.title, book.author)
-                                }
+                            <!-- 跨分類主題 Tags（點擊直接篩選，不誤觸詳情彈窗） -->
+                            ${tags.length > 0 ? `
+                                <div class="px-6 pb-4 flex flex-wrap gap-1.5">
+                                    ${tags.map(tag => `
+                                        <button type="button" data-tag="${escapeHTML(tag)}" class="book-tag-btn px-2 py-0.5 rounded-md text-[11px] font-medium transition-colors ${currentTag === tag ? 'bg-terracotta text-ivory' : 'bg-parchment text-sepia border hairline-border hover:border-terracotta/50 hover:text-terracotta'}">
+                                            #${escapeHTML(tag)}
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            ` : ''}
+
+                            <!-- 卡片底部操作列：左側留言折疊開關 + 右側開啟詳情 -->
+                            <div class="px-5 py-3 border-t hairline-border bg-ivory/80 flex items-center justify-between gap-2">
+                                <button
+                                    type="button"
+                                    data-toggle-drawer="${escapeHTML(book.id)}"
+                                    class="comment-toggle-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 -ml-2 rounded-lg text-xs font-medium text-sepia hover:text-espresso hover:bg-plinth/75 transition-colors"
+                                >
+                                    <svg class="w-3.5 h-3.5 text-terracotta/85" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" />
+                                    </svg>
+                                    <span class="comment-btn-label" data-book-id="${escapeHTML(book.id)}">${bookComments.length > 0 ? `讀後共鳴 (${bookComments.length})` : '寫下共鳴'}</span>
+                                    <span class="text-[10px] text-stone transition-transform ${isDrawerOpen ? 'rotate-180' : ''}">▾</span>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    data-book-id="${escapeHTML(book.id)}"
+                                    class="book-open-trigger inline-flex items-center gap-1 text-xs font-medium text-terracotta hover:translate-x-0.5 transition-transform"
+                                >
+                                    完整報告與影音 →
+                                </button>
                             </div>
 
-                            <!-- 卡片內容區 -->
-                            <div class="p-6 flex-1 flex flex-col">
-                                <div class="flex items-center justify-between gap-2 mb-2.5">
-                                    <div class="flex items-center">${renderStarsHTML(book.rating)}</div>
-                                    <span class="font-mono text-[11px] text-stone tabular-nums">${formatDisplayDate(book.readDate)}</span>
+                            <!-- 方案 A：每本書下方的折疊式讀後共鳴留言抽屜 -->
+                            <div data-drawer-id="${escapeHTML(book.id)}" class="comment-drawer ${isDrawerOpen ? 'animate-drawer' : 'hidden'} bg-parchment/85 border-t hairline-border px-5 py-4 space-y-3.5">
+                                <div class="comment-list-container space-y-2.5 max-h-60 overflow-y-auto pr-0.5" data-book-id="${escapeHTML(book.id)}">
+                                    ${buildCommentsListHTML(book.id)}
                                 </div>
 
-                                <h3 class="font-serif text-lg sm:text-xl font-bold text-espresso leading-snug mb-1 group-hover:text-terracotta transition-colors line-clamp-2">
-                                    ${escapeHTML(book.title)}
-                                </h3>
-                                <p class="text-xs text-stone mb-4">${escapeHTML(book.author || '未知作者')}</p>
-
-                                <blockquote class="pl-3.5 border-l-2 border-terracotta/55 mb-6 flex-1">
-                                    <p class="font-serif text-[13px] text-sepia italic leading-relaxed line-clamp-3">
-                                        「${escapeHTML(book.quote || '點擊查閱完整讀後報告與附件')}」
-                                    </p>
-                                </blockquote>
-
-                                <div class="pt-3.5 border-t hairline-border flex items-center justify-between">
-                                    <span class="text-[11px] text-stone">${attachCount > 0 ? `收錄 ${attachCount} 份報告檔案` : '閱讀結構化筆記'}</span>
-                                    <span class="inline-flex items-center gap-1 text-xs font-medium text-terracotta group-hover:translate-x-1 transition-transform">
-                                        查閱完整報告與影音 →
-                                    </span>
-                                </div>
+                                <form class="comment-form space-y-2.5 pt-2.5 border-t hairline-border" data-book-id="${escapeHTML(book.id)}">
+                                    <div class="flex flex-wrap gap-1.5">
+                                        <label class="cursor-pointer">
+                                            <input type="radio" name="cmt-tag-${escapeHTML(book.id)}" value="金句共鳴" checked class="peer sr-only">
+                                            <span class="inline-block px-2.5 py-1 rounded-full text-[11px] border hairline-border bg-ivory text-sepia peer-checked:bg-espresso peer-checked:text-parchment peer-checked:border-espresso transition-colors">金句共鳴</span>
+                                        </label>
+                                        <label class="cursor-pointer">
+                                            <input type="radio" name="cmt-tag-${escapeHTML(book.id)}" value="實踐心得" class="peer sr-only">
+                                            <span class="inline-block px-2.5 py-1 rounded-full text-[11px] border hairline-border bg-ivory text-sepia peer-checked:bg-espresso peer-checked:text-parchment peer-checked:border-espresso transition-colors">實踐心得</span>
+                                        </label>
+                                        <label class="cursor-pointer">
+                                            <input type="radio" name="cmt-tag-${escapeHTML(book.id)}" value="延伸提問" class="peer sr-only">
+                                            <span class="inline-block px-2.5 py-1 rounded-full text-[11px] border hairline-border bg-ivory text-sepia peer-checked:bg-espresso peer-checked:text-parchment peer-checked:border-espresso transition-colors">延伸提問</span>
+                                        </label>
+                                    </div>
+                                    <input
+                                        type="text"
+                                        maxlength="20"
+                                        placeholder="你的稱呼（選填，預設為書友）"
+                                        class="comment-author-input w-full px-3 py-1.5 text-xs bg-ivory border hairline-border rounded-lg text-espresso placeholder-stone/75 focus:outline-none focus:border-terracotta"
+                                    >
+                                    <textarea
+                                        rows="2"
+                                        maxlength="300"
+                                        required
+                                        placeholder="寫下你對這本書的想法或最觸動的一句話..."
+                                        class="comment-text-input w-full px-3 py-2 text-xs bg-ivory border hairline-border rounded-lg text-espresso placeholder-stone/75 focus:outline-none focus:border-terracotta resize-none"
+                                    ></textarea>
+                                    <button
+                                        type="submit"
+                                        class="comment-submit-btn w-full py-2 rounded-lg text-xs font-medium bg-espresso text-parchment hover:bg-terracotta transition-colors"
+                                    >
+                                        送出共鳴
+                                    </button>
+                                </form>
                             </div>
                         </article>
                     `;
                 }).join('');
+
+                // 綁定抽屜切換、主題標籤點擊與留言送出事件
+                booksGrid.querySelectorAll('.book-tag-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const clickedTag = btn.dataset.tag;
+                        currentPathId = '';
+                        currentTag = (currentTag === clickedTag) ? '' : clickedTag;
+                        renderReadingPaths();
+                        renderCategories();
+                        renderBooks();
+                    });
+                });
+
+                booksGrid.querySelectorAll('.comment-toggle-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const bookId = btn.dataset.toggleDrawer;
+                        const drawer = booksGrid.querySelector(`.comment-drawer[data-drawer-id="${CSS.escape(bookId)}"]`);
+                        if (!drawer) return;
+                        const willOpen = drawer.classList.contains('hidden');
+                        drawer.classList.toggle('hidden', !willOpen);
+                        if (willOpen) {
+                            drawer.classList.add('animate-drawer');
+                            openCommentDrawers.add(bookId);
+                            if (!commentsLoaded && !commentsLoading) fetchAllComments();
+                        } else {
+                            openCommentDrawers.delete(bookId);
+                        }
+                        const arrow = btn.querySelector('span:last-child');
+                        if (arrow) arrow.classList.toggle('rotate-180', willOpen);
+                    });
+                });
+
+                booksGrid.querySelectorAll('.comment-form').forEach(form => {
+                    form.addEventListener('submit', (e) => handleCommentSubmit(e, form.dataset.bookId));
+                });
+
+                bindDeleteCommentButtons(booksGrid);
             } else {
                 booksGrid.classList.add('hidden');
                 booksList.classList.remove('hidden');
 
                 booksList.innerHTML = filtered.map((book, idx) => {
                     const indexNum = String(idx + 1).padStart(2, '0');
-                    const hasVideo = Boolean(book.videoEmbedUrl && book.videoEmbedUrl.trim());
-                    const attachCount = Array.isArray(book.attachments) ? book.attachments.length : 0;
+                    const prefixLabel = currentPathId ? `STEP ${indexNum}` : `NO.${indexNum}`;
+                    const tags = Array.isArray(book.tags) ? book.tags.slice(0, 3) : [];
+                    const cmtCount = (commentsByBook[book.id] || []).length;
 
                     return `
-                        <div data-book-id="${escapeHTML(book.id)}" class="book-item-trigger p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-parchment/70 transition-colors cursor-pointer group">
+                        <div data-book-id="${escapeHTML(book.id)}" class="book-open-trigger p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-parchment/70 transition-colors cursor-pointer group">
                             <div class="flex items-center gap-4 min-w-0">
-                                <span class="font-mono text-xs text-stone w-11 shrink-0">NO.${indexNum}</span>
+                                <span class="font-mono text-xs ${currentPathId ? 'text-terracotta font-semibold' : 'text-stone'} w-14 shrink-0">${prefixLabel}</span>
                                 <div class="w-12 h-16 rounded-md bg-plinth border hairline-border p-1 flex items-center justify-center shrink-0">
                                     ${book.coverUrl
                                         ? `<img src="${escapeHTML(book.coverUrl)}" alt="" class="max-h-full max-w-full w-auto h-auto object-contain rounded-[2px]" onerror="this.style.display='none'">`
@@ -1649,15 +2168,15 @@
                                         <span class="font-mono text-[11px] text-stone">${formatDisplayDate(book.readDate)}</span>
                                     </div>
                                     <h3 class="font-serif text-base font-bold text-espresso group-hover:text-terracotta transition-colors truncate">${escapeHTML(book.title)}</h3>
-                                    <p class="text-xs text-stone truncate">${escapeHTML(book.author || '未知作者')}</p>
+                                    <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                                        <span class="text-xs text-stone mr-1">${escapeHTML(book.author || '未知作者')}</span>
+                                        ${tags.map(t => `<span class="text-[10px] px-1.5 py-0.5 rounded bg-parchment text-sepia border hairline-border">#${escapeHTML(t)}</span>`).join('')}
+                                    </div>
                                 </div>
                             </div>
 
                             <div class="flex items-center justify-between sm:justify-end gap-4 pl-15 sm:pl-0 shrink-0">
-                                <div class="flex items-center gap-2">
-                                    ${hasVideo ? `<span class="px-2 py-0.5 rounded text-[10px] font-medium bg-terracotta/12 text-terracotta">影音導讀</span>` : ''}
-                                    ${attachCount > 0 ? `<span class="font-mono px-2 py-0.5 rounded text-[10px] bg-plinth text-sepia">${attachCount} 附件</span>` : ''}
-                                </div>
+                                <span class="font-mono text-[11px] text-stone">💬 ${cmtCount}</span>
                                 <div class="flex items-center">${renderStarsHTML(book.rating)}</div>
                                 <span class="text-xs font-medium text-terracotta group-hover:translate-x-1 transition-transform">開啟 →</span>
                             </div>
@@ -1666,7 +2185,7 @@
                 }).join('');
             }
 
-            document.querySelectorAll('.book-item-trigger').forEach(el => {
+            document.querySelectorAll('.book-open-trigger').forEach(el => {
                 el.addEventListener('click', () => {
                     const idx = filtered.findIndex(b => b.id === el.dataset.bookId);
                     if (idx !== -1) openBookModal(filtered[idx], idx + 1);
@@ -1688,9 +2207,19 @@
             document.getElementById('modalRating').innerHTML = renderStarsHTML(book.rating);
             document.getElementById('modalQuote').textContent = `「${book.quote || '尚無核心金句摘錄'}」`;
 
+            const tagsWrap = document.getElementById('modalTagsWrap');
+            const tagsList = document.getElementById('modalTagsList');
+            const tags = Array.isArray(book.tags) ? book.tags.filter(Boolean) : [];
+            if (tags.length > 0) {
+                tagsList.innerHTML = tags.map(t => `<span class="px-2 py-0.5 rounded bg-parchment border hairline-border text-[11px] text-sepia">#${escapeHTML(t)}</span>`).join('');
+                tagsWrap.classList.remove('hidden');
+            } else {
+                tagsWrap.classList.add('hidden');
+            }
+
             const coverContainer = document.getElementById('modalCoverContainer');
             coverContainer.innerHTML = book.coverUrl
-                ? `<img src="${escapeHTML(book.coverUrl)}" alt="${escapeHTML(book.title)}" class="max-h-full max-w-full w-auto h-auto object-contain rounded-[4px] physical-book-shadow" onerror="this.parentElement.innerHTML = createFallbackCoverHTML('${escapeHTML(book.title)}', '${escapeHTML(book.author)}')">`
+                ? `<img src="${escapeHTML(book.coverUrl)}" alt="${escapeHTML(book.title)}" class="max-h-full max-w-full w-auto h-auto object-contain rounded-[4px] physical-book-shadow relative z-10" onerror="this.parentElement.innerHTML = createFallbackCoverHTML('${escapeHTML(book.title)}', '${escapeHTML(book.author)}')">`
                 : createFallbackCoverHTML(book.title, book.author);
 
             if (book.videoEmbedUrl && book.videoEmbedUrl.trim()) {
@@ -1748,7 +2277,7 @@
         function closeBookModal() {
             bookModal.classList.add('hidden');
             document.body.style.overflow = '';
-            modalVideoIframe.src = ''; // 關閉彈窗立即停止影片播放
+            modalVideoIframe.src = '';
         }
 
         document.getElementById('closeModalBtn').addEventListener('click', closeBookModal);
@@ -1791,22 +2320,62 @@
 
         document.getElementById('resetFiltersBtn').addEventListener('click', () => {
             currentCategory = '全部';
+            currentTag = '';
+            currentPathId = '';
             currentSearch = '';
             currentSort = 'date-desc';
             searchInput.value = '';
             document.getElementById('sortSelect').value = 'date-desc';
             clearSearchBtn.classList.add('hidden');
+            renderReadingPaths();
             renderCategories();
             renderBooks();
         });
 
         /* =====================================================================
-         *  7. 管理後台邏輯：書籍清單、表單編輯、Google Drive & YouTube 轉換、備份匯出
+         *  8. 管理後台邏輯：留言 API 測試、書籍清單、表單編輯、轉換與備份
          * ===================================================================== */
+        document.getElementById('testCommentsApiBtn').addEventListener('click', async () => {
+            const url = document.getElementById('commentsApiUrlInput').value.trim();
+            const hint = document.getElementById('commentsApiStatusHint');
+            if (!url) {
+                showToast('請先貼上 Google Apps Script 網頁應用程式網址', 'error');
+                return;
+            }
+            hint.textContent = '正在測試與 Google Sheets 的連線...';
+            hint.className = 'text-[11px] text-sepia font-medium';
+            try {
+                const sep = url.includes('?') ? '&' : '?';
+                const res = await fetch(`${url}${sep}action=ping`, { cache: 'no-store' });
+                const data = await res.json();
+                if (data && data.ok) {
+                    hint.textContent = `✓ ${data.message || '連線成功！'}`;
+                    hint.className = 'text-[11px] text-sage font-medium';
+                    showToast('Google Sheets 留言板連線成功！');
+                } else {
+                    throw new Error((data && data.error) || '回傳格式不符');
+                }
+            } catch (err) {
+                hint.textContent = `⚠ 連線失敗：請確認網址結尾為 /exec，且部署權限已設為「所有人」。(${err.message})`;
+                hint.className = 'text-[11px] text-red-700 font-medium';
+                showToast('測試連線失敗，請檢查部署權限', 'error');
+            }
+        });
+
+        document.getElementById('saveCommentsApiBtn').addEventListener('click', () => {
+            adminConfig.commentsApiUrl = document.getElementById('commentsApiUrlInput').value.trim();
+            saveAdminConfig();
+            updateCommentsApiAdminUI();
+            commentsLoaded = false;
+            fetchAllComments();
+            showToast('已儲存留言 API 網址！請按「🚀 發佈更新到 GitHub」同步給訪客');
+        });
+
         const adminBookList = document.getElementById('adminBookList');
         const fieldTitle = document.getElementById('fieldTitle');
         const fieldAuthor = document.getElementById('fieldAuthor');
         const fieldCategory = document.getElementById('fieldCategory');
+        const fieldTags = document.getElementById('fieldTags');
         const fieldReadDate = document.getElementById('fieldReadDate');
         const fieldRating = document.getElementById('fieldRating');
         const fieldRatingPreview = document.getElementById('fieldRatingPreview');
@@ -1821,7 +2390,7 @@
         const attachmentsContainer = document.getElementById('attachmentsContainer');
 
         function renderCategoryChips() {
-            const cats = [...new Set(['自我反思', '領導與系統', '心理成長', ...booksData.map(b => b.category).filter(Boolean)])];
+            const cats = [...new Set(['自我反思', '領導與系統', '心理成長', '商業投資', ...booksData.map(b => b.category).filter(Boolean)])];
             document.getElementById('categoryChips').innerHTML = cats.map(c =>
                 `<button type="button" data-cat-chip="${escapeHTML(c)}" class="cat-chip px-2 py-0.5 rounded text-[11px] bg-plinth text-sepia hover:bg-espresso hover:text-parchment transition-colors">${escapeHTML(c)}</button>`
             ).join('');
@@ -1886,11 +2455,10 @@
             });
         }
 
-        // Google Drive 圖片連結智慧轉換
         function parseGoogleDriveImageUrl(rawUrl) {
             const url = (rawUrl || '').trim();
             if (!url) {
-                return { isDrive: false, url: '', message: '貼上 Google Drive 共用連結將自動轉換為穩定直連格式；留空時前台自動生成極簡典藏文字書封。' };
+                return { isDrive: false, url: '', message: '建議優先使用平面書封圖檔以維持書架整體一致性；貼上 Google Drive 共用連結會自動轉換為穩定直連格式。' };
             }
             if (/^https?:\/\/drive\.google\.com\/thumbnail\?id=[a-zA-Z0-9_-]+/.test(url)) {
                 return { isDrive: true, url, message: '✓ 已是 Google Drive 穩定圖片直連格式（請確認共用權限為「知道連結的任何人皆可檢視」）。' };
@@ -1940,11 +2508,8 @@
         }
 
         fieldCoverUrl.addEventListener('input', () => {
-            if (fieldCoverUrl.value.includes('drive.google.com')) {
-                handleCoverConvert(true);
-            } else {
-                updateCoverPreview();
-            }
+            if (fieldCoverUrl.value.includes('drive.google.com')) handleCoverConvert(true);
+            else updateCoverPreview();
         });
         fieldCoverUrl.addEventListener('blur', () => handleCoverConvert(true));
         document.getElementById('convertDriveCoverBtn').addEventListener('click', () => {
@@ -1961,7 +2526,6 @@
             fieldCoverUrl.focus();
         });
 
-        // YouTube 智慧連結轉換
         function parseYoutubeToEmbed(rawUrl) {
             const url = (rawUrl || '').trim();
             if (!url) return { valid: true, embedUrl: '', message: '未填寫影片連結（前台詳情彈窗將自動隱藏影片區）。' };
@@ -1977,9 +2541,7 @@
 
         function handleYoutubeConvert(autoReplace = true) {
             const res = parseYoutubeToEmbed(fieldVideoUrl.value);
-            if (autoReplace && res.valid && res.embedUrl) {
-                fieldVideoUrl.value = res.embedUrl;
-            }
+            if (autoReplace && res.valid && res.embedUrl) fieldVideoUrl.value = res.embedUrl;
             youtubeStatusHint.textContent = res.message;
             youtubeStatusHint.className = `text-[11px] ${res.valid ? (res.embedUrl ? 'text-sage font-medium' : 'text-stone') : 'text-red-700 font-medium'}`;
         }
@@ -1987,7 +2549,6 @@
         document.getElementById('convertYoutubeBtn').addEventListener('click', () => handleYoutubeConvert(true));
         fieldVideoUrl.addEventListener('blur', () => handleYoutubeConvert(true));
 
-        // 動態重點與附件列
         function addTakeawayInput(value = '') {
             const row = document.createElement('div');
             row.className = 'flex items-center gap-2';
@@ -2044,7 +2605,7 @@
             fieldReadDate.value = new Date().toISOString().split('T')[0];
             fieldRating.value = '4.5';
             updateRatingPreview();
-            coverStatusHint.textContent = '貼上 Google Drive 共用連結將自動轉換為穩定直連格式；留空時前台自動生成極簡典藏文字書封。';
+            coverStatusHint.textContent = '建議優先使用平面書封圖檔以維持書架整體一致性；貼上 Google Drive 共用連結會自動轉換為穩定直連格式。';
             coverStatusHint.className = 'text-[11px] text-stone mt-1.5 leading-relaxed';
             updateCoverPreview();
             youtubeStatusHint.textContent = '支援自動辨識標準觀看網址並轉為 /embed/ 格式（留空則自動隱藏影片區）。';
@@ -2066,6 +2627,7 @@
             fieldTitle.value = book.title || '';
             fieldAuthor.value = book.author || '';
             fieldCategory.value = book.category || '';
+            fieldTags.value = Array.isArray(book.tags) ? book.tags.join(', ') : '';
             fieldReadDate.value = book.readDate || '';
             fieldRating.value = book.rating ?? 4.5;
             fieldCoverUrl.value = book.coverUrl || '';
@@ -2102,6 +2664,12 @@
             handleCoverConvert(true);
             handleYoutubeConvert(true);
 
+            const tags = fieldTags.value
+                .split(/[,，、]/)
+                .map(t => t.replace(/^#/, '').trim())
+                .filter(Boolean)
+                .slice(0, 4);
+
             const takeaways = Array.from(takeawaysContainer.querySelectorAll('.takeaway-input'))
                 .map(el => el.value.trim())
                 .filter(Boolean);
@@ -2119,6 +2687,7 @@
                 title,
                 author: fieldAuthor.value.trim(),
                 category: fieldCategory.value.trim() || '未分類',
+                tags,
                 rating: Math.max(0, Math.min(5, Number(fieldRating.value) || 0)),
                 readDate: fieldReadDate.value || new Date().toISOString().split('T')[0],
                 coverUrl: fieldCoverUrl.value.trim(),
@@ -2149,7 +2718,6 @@
         document.getElementById('addTakeawayBtn').addEventListener('click', () => addTakeawayInput(''));
         document.getElementById('addAttachmentBtn').addEventListener('click', () => addAttachmentRow());
 
-        // 後台安全設定事件（隱藏模式 & 修改密碼）
         document.getElementById('stealthModeToggle').addEventListener('change', (e) => {
             adminConfig.stealthMode = e.target.checked;
             saveAdminConfig();
@@ -2172,10 +2740,9 @@
             saveAdminConfig();
             document.getElementById('newAdminPassword').value = '';
             document.getElementById('confirmAdminPassword').value = '';
-            showToast('管理員密碼已更新！部署前別忘了點擊「複製靜態部署程式碼」');
+            showToast('管理員密碼已更新！請記得點擊「🚀 發佈更新到 GitHub」');
         });
 
-        // 匯出 JSON 備份
         document.getElementById('exportJsonBtn').addEventListener('click', () => {
             const blob = new Blob([JSON.stringify(booksData, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
@@ -2187,7 +2754,6 @@
             showToast('已下載 JSON 備份檔案');
         });
 
-        // 匯入 JSON 還原
         document.getElementById('importJsonInput').addEventListener('change', (e) => {
             const file = e.target.files[0];
             if (!file) return;
@@ -2210,7 +2776,6 @@
             e.target.value = '';
         });
 
-        // 一鍵複製靜態部署程式碼（包含 ADMIN_CONFIG 與 defaultBooksData）
         document.getElementById('copyDeployCodeBtn').addEventListener('click', () => {
             const deploySnippet = `const ADMIN_CONFIG = ${JSON.stringify(adminConfig, null, 4)};\n\nconst defaultBooksData = ${JSON.stringify(booksData, null, 4)};`;
             const textarea = document.createElement('textarea');
@@ -2229,7 +2794,7 @@
         });
 
         /* =====================================================================
-         *  8. 自我打包下載與 GitHub API 一鍵線上更新
+         *  9. 自我打包下載與 GitHub API 一鍵線上更新
          * ===================================================================== */
         const GH_SYNC_STORAGE_KEY = 'boris_reading_study_gh_sync_v1';
         const ghRepoInput = document.getElementById('ghRepoInput');
@@ -2315,7 +2880,6 @@
             return new TextDecoder('utf-8').decode(bytes);
         }
 
-        // 下載最新完整 index.html
         document.getElementById('downloadFullHtmlBtn').addEventListener('click', async () => {
             try {
                 let baseHtml = '';
@@ -2324,9 +2888,8 @@
                     if (res.ok) baseHtml = await res.text();
                 }
                 if (!baseHtml || !baseHtml.includes('BORIS_SYNC_CONFIG_START')) {
-                    // 本機 file:// 備援：複製乾淨 DOM 結構
                     const clone = document.documentElement.cloneNode(true);
-                    ['booksGrid', 'booksList', 'adminBookList', 'categoryFilters', 'categoryChips', 'takeawaysContainer', 'attachmentsContainer', 'toastContainer'].forEach(id => {
+                    ['booksGrid', 'booksList', 'readingPathsGrid', 'adminBookList', 'categoryFilters', 'categoryChips', 'takeawaysContainer', 'attachmentsContainer', 'toastContainer'].forEach(id => {
                         const node = clone.querySelector('#' + id);
                         if (node) node.innerHTML = '';
                     });
@@ -2350,7 +2913,6 @@
             }
         });
 
-        // 一鍵發佈更新到 GitHub Pages
         publishGithubBtn.addEventListener('click', async () => {
             saveGhSyncSettings();
             const repo = ghRepoInput.value.trim();
@@ -2423,19 +2985,17 @@
             }
         });
 
-        // 重置為預設範例
         document.getElementById('resetDemoBtn').addEventListener('click', () => {
-            openConfirmDialog('重置為預設範例', '這將清除目前儲存於本機瀏覽器的所有書籍修改，並恢復為 3 冊精選範例書籍，確定要繼續嗎？', () => {
+            openConfirmDialog('重置為預設資料', '這將清除目前本機瀏覽器的所有修改，並恢復為檔案內建的館藏資料，確定要繼續嗎？', () => {
                 booksData = JSON.parse(JSON.stringify(defaultBooksData));
                 saveBooksData();
                 resetFormToNew();
                 renderAdminList();
                 renderCategoryChips();
-                showToast('已恢復為預設範例書籍');
+                showToast('已恢復為檔案內建館藏資料');
             });
         });
 
-        // ESC 鍵關閉彈窗
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 if (!bookModal.classList.contains('hidden')) closeBookModal();
@@ -2444,13 +3004,15 @@
             }
         });
 
-        // 初始化頁面
+        // 初始化頁面並載入留言數
         document.getElementById('currentYear').textContent = new Date().getFullYear();
         updateAdminHeaderUI();
         renderStatsBar();
+        renderReadingPaths();
         renderCategories();
         renderBooks();
         resetFormToNew();
+        fetchAllComments();
     </script>
 </body>
 </html>
